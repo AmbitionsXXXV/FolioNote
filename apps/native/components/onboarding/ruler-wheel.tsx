@@ -16,7 +16,7 @@ const MAJOR_EVERY = 5
 const LABEL_WIDTH = 28
 /** Edge fade: strips this wide, from nearly solid at the edge inwards. */
 const FADE_STEP = 6
-const FADE_STEPS = [0.92, 0.7, 0.45, 0.2] as const
+const FADE_STEPS = [1, 0.9, 0.72, 0.5, 0.3, 0.12] as const
 
 /**
  * A horizontal ruler you drag like a dial: the value under the centre line

@@ -69,7 +69,7 @@ function WeekStamp({
 }
 
 /** About the loaded card's height: padding, seal, week row and goal bar. */
-const CARD_PLACEHOLDER_HEIGHT = 244
+const CARD_PLACEHOLDER_HEIGHT = 300
 
 /**
  * Today's check-in on iPhone: the streak seal, this week's stamps and the
