@@ -77,8 +77,9 @@ export function TodayContent({
       {header}
 
       {/* Animated so a list that grows after sign-up (the first page's word
-          and plan landing) eases the sections below instead of jumping. */}
-      <Animated.View layout={SECTION_LAYOUT}>
+          and plan landing) eases the sections below instead of jumping. Clipped, so the new row is
+          revealed by the growing frame rather than drawn over what follows. */}
+      <Animated.View className="overflow-hidden" layout={SECTION_LAYOUT}>
         <GroupedSection title={t("today.todoTitle")}>
           <GroupedCard>
             {isAllDone ? (
