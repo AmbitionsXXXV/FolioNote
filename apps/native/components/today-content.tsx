@@ -8,6 +8,7 @@ import { useThemeColor } from "heroui-native"
 import type { ReactNode } from "react"
 import { useTranslation } from "react-i18next"
 import { RefreshControl, ScrollView, Text } from "react-native"
+import Animated, { LinearTransition } from "react-native-reanimated"
 
 import {
   GroupedCard,
@@ -34,6 +35,8 @@ interface TodayContentProps {
  * Today: date eyebrow under the large title, the check-in card as the hero,
  * a "to do today" list that links into each task, then recent entries.
  */
+const SECTION_LAYOUT = LinearTransition.duration(240)
+
 export function TodayContent({
   streak,
   totalDue,
@@ -73,34 +76,40 @@ export function TodayContent({
 
       {header}
 
-      <GroupedSection title={t("today.todoTitle")}>
-        <GroupedCard>
-          {isAllDone ? (
-            <GroupedRow
-              icon={CheckmarkCircle02Icon}
-              label={t("review.allCompleted")}
-            />
-          ) : (
-            <>
+      {/* Animated so a list that grows after sign-up (the first page's word
+          and plan landing) eases the sections below instead of jumping. */}
+      <Animated.View layout={SECTION_LAYOUT}>
+        <GroupedSection title={t("today.todoTitle")}>
+          <GroupedCard>
+            {isAllDone ? (
               <GroupedRow
-                icon={RefreshIcon}
-                label={t("today.todoDue")}
-                onPress={onStartReview}
-                value={totalDue}
+                icon={CheckmarkCircle02Icon}
+                label={t("review.allCompleted")}
               />
-              <RowSeparator />
-              <GroupedRow
-                icon={SparklesIcon}
-                label={t("today.todoNew")}
-                onPress={onStartReview}
-                value={newCount}
-              />
-            </>
-          )}
-        </GroupedCard>
-      </GroupedSection>
+            ) : (
+              <>
+                <GroupedRow
+                  icon={RefreshIcon}
+                  label={t("today.todoDue")}
+                  onPress={onStartReview}
+                  value={totalDue}
+                />
+                <RowSeparator />
+                <GroupedRow
+                  icon={SparklesIcon}
+                  label={t("today.todoNew")}
+                  onPress={onStartReview}
+                  value={newCount}
+                />
+              </>
+            )}
+          </GroupedCard>
+        </GroupedSection>
+      </Animated.View>
 
-      {footer}
+      {footer ? (
+        <Animated.View layout={SECTION_LAYOUT}>{footer}</Animated.View>
+      ) : null}
     </ScrollView>
   )
 }

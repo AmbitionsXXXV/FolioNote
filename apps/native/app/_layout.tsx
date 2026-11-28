@@ -166,7 +166,13 @@ function StackLayout() {
 
       {/* Protected routes for unauthenticated users (not in local mode) */}
       <Stack.Protected guard={!canAccessApp}>
-        <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+        {/* No edge swipe: on a first run the signed-out area sits on the
+            not-found redirect, and swiping it away re-ran that redirect
+            into sign-in. */}
+        <Stack.Screen
+          name="(auth)"
+          options={{ gestureEnabled: false, headerShown: false }}
+        />
       </Stack.Protected>
     </Stack>
   )
