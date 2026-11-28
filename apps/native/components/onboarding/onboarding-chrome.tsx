@@ -40,7 +40,7 @@ export function Glass({
   }
   return (
     <View
-      className={cn("border border-divider bg-surface", className)}
+      className={cn("border border-hairline bg-surface", className)}
       style={style}
     >
       {children}
@@ -148,7 +148,7 @@ export function OnboardingTopBar({
           <View
             className={cn(
               "h-1 flex-1 rounded-full",
-              segment <= progress ? "bg-accent" : "bg-divider"
+              segment <= progress ? "bg-accent" : "bg-hairline"
             )}
             key={segment}
           />

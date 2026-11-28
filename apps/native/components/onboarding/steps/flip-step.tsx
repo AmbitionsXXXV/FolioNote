@@ -51,15 +51,17 @@ function TimelineStop({ label, isHit }: { label: string; isHit: boolean }) {
   }, [isHit, size])
   const dotStyle = useAnimatedStyle(() => ({
     width: size.value,
-    height: size.value,
-    marginTop: (14 - size.value) / 2
+    height: size.value
   }))
   return (
     <View className="flex-1 items-center gap-1.5">
-      <Animated.View
-        className={cn("rounded-full", isHit ? "bg-accent" : "bg-divider")}
-        style={dotStyle}
-      />
+      {/* A fixed slot, so a growing dot never pushes its label down. */}
+      <View className="size-[14px] items-center justify-center">
+        <Animated.View
+          className={cn("rounded-full", isHit ? "bg-accent" : "bg-hairline")}
+          style={dotStyle}
+        />
+      </View>
       <Text
         className={cn(
           "text-[11px]",
@@ -188,7 +190,7 @@ export function FlipStep({
             <Text className="text-[19px] font-semibold text-foreground">
               {t("onboarding.flow.demoMeaning")}
             </Text>
-            <View className="bg-divider my-2 h-px" />
+            <View className="bg-hairline my-2 h-px" />
             <Text className="text-[17px] leading-[26px] text-foreground">
               木漏れ日の中を歩く。
             </Text>

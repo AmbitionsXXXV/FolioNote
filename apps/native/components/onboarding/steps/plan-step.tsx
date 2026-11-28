@@ -7,15 +7,8 @@ import { HugeiconsIcon } from "@hugeicons/react-native"
 import { cn, useThemeColor } from "heroui-native"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
-import {
-  Pressable,
-  ScrollView,
-  Switch,
-  Text,
-  TextInput,
-  View
-} from "react-native"
-import { KeyboardStickyView } from "react-native-keyboard-controller"
+import { Pressable, Switch, Text, TextInput, View } from "react-native"
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
 import Animated, {
   FadeIn,
   FadeOut,
@@ -24,6 +17,7 @@ import Animated, {
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { useCSSVariable } from "uniwind"
 
+import { requestReminderPermission } from "@/lib/daily-reminder"
 import { haptics } from "@/lib/haptics"
 import {
   DAILY_NEW_WORDS_MAX,
@@ -63,7 +57,7 @@ function UseCard({
       accessibilityState={{ checked: isOn }}
       className={cn(
         "flex-1 gap-1 rounded-[18px] bg-surface p-3.5 active:opacity-80",
-        isOn ? "border-[1.5px] border-accent" : "border border-divider"
+        isOn ? "border-[1.5px] border-accent" : "border border-hairline"
       )}
       onPress={onToggle}
     >
@@ -91,11 +85,14 @@ function UseCard({
 
 export function PlanStep({
   initialPlan,
+  isReplay = false,
   onBack,
   onSkip,
   onDone
 }: {
   initialPlan: OnboardingPlan
+  /** The walk-through again from Settings: never asks for permission. */
+  isReplay?: boolean
   onBack: () => void
   onSkip?: () => void
   onDone: (plan: OnboardingPlan) => void
@@ -111,9 +108,25 @@ export function PlanStep({
   const change = (patch: Partial<OnboardingPlan>) =>
     setPlan((current) => ({ ...current, ...patch }))
 
-  const toggle = (key: "useNotes" | "useJapanese" | "remind") => {
+  const toggle = (key: "useNotes" | "useJapanese") => {
     haptics.tap()
     change({ [key]: !plan[key] })
+  }
+
+  // Ask for notification permission the moment the switch goes on, so the
+  // system prompt sits next to the switch it belongs to.
+  const toggleRemind = async (next: boolean) => {
+    haptics.tap()
+    if (!next || isReplay) {
+      change({ remind: next })
+      return
+    }
+    change({ remind: true })
+    const granted = await requestReminderPermission()
+    if (!granted) {
+      haptics.error()
+      change({ remind: false })
+    }
   }
 
   const typeCount = (text: string) => {
@@ -126,7 +139,8 @@ export function PlanStep({
   return (
     <View className="flex-1 bg-background">
       <OnboardingTopBar onBack={onBack} onSkip={onSkip} progress={4} />
-      <ScrollView
+      <KeyboardAwareScrollView
+        bottomOffset={24}
         contentContainerStyle={{
           paddingTop: insets.top + 72,
           paddingHorizontal: 24,
@@ -179,7 +193,9 @@ export function PlanStep({
                     accessibilityRole="radio"
                     accessibilityState={{ checked: selected }}
                     className={cn(
-                      "h-10 flex-1 items-center justify-center rounded-xl",
+                      "h-10 items-center justify-center rounded-xl px-1",
+                      // The word label needs more room than N5…N1.
+                      level === "beginner" ? "flex-[1.7]" : "flex-1",
                       selected ? "bg-accent-soft" : "bg-surface"
                     )}
                     key={level}
@@ -269,15 +285,21 @@ export function PlanStep({
           <Switch
             accessibilityLabel={t("onboarding.flow.plan.remind")}
             ios_backgroundColor={divider}
-            onValueChange={() => toggle("remind")}
+            onValueChange={(next) => {
+              toggleRemind(next).catch((error: unknown) => {
+                console.warn("[Onboarding] Reminder permission failed:", error)
+                change({ remind: false })
+              })
+            }}
             trackColor={{ false: divider, true: accent }}
             value={plan.remind}
           />
         </Animated.View>
-      </ScrollView>
+      </KeyboardAwareScrollView>
 
-      <KeyboardStickyView offset={{ opened: insets.bottom }}>
-        <View
+      {/* Stays at the bottom: the keyboard covers it rather than pushing it
+          up over the number being typed. */}
+      <View
           className="px-6 pt-2"
           style={{ paddingBottom: insets.bottom + 12 }}
         >
@@ -293,8 +315,7 @@ export function PlanStep({
               />
             }
           />
-        </View>
-      </KeyboardStickyView>
+      </View>
     </View>
   )
 }

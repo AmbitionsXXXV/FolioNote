@@ -247,7 +247,7 @@ export function ListenStep({
               })}
               accessibilityRole="button"
               className={cn(
-                "-ml-1.5 mr-0.5 rounded-[10px] bg-accent-soft px-1.5 py-0.5",
+                "mr-0.5 rounded-[10px] bg-accent-soft px-1.5 py-0.5",
                 open && "border-2 border-accent"
               )}
               onPress={pick}

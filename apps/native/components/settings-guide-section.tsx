@@ -7,13 +7,12 @@ import { router } from "expo-router"
 import { useThemeColor } from "heroui-native"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
-import { ActionSheetIOS, Alert, Switch, View } from "react-native"
+import { ActionSheetIOS, Alert, Switch, Text, View } from "react-native"
 import { useCSSVariable } from "uniwind"
 
 import {
   GroupedCard,
   GroupedRow,
-  GroupedSection,
   RowSeparator
 } from "@/components/grouped-list"
 import { authClient } from "@/lib/auth-client"
@@ -107,9 +106,15 @@ export function SettingsGuideSection() {
   }
 
   return (
-    <View className="mt-4 mb-3">
-      <GroupedSection title={t("reminder.section")}>
-        <GroupedCard>
+    <View className="mb-3">
+      {/* Same heading as the other Settings sections, not the tab pages'. */}
+      <Text
+        accessibilityRole="header"
+        className="mt-4 mb-3 text-lg font-semibold text-foreground"
+      >
+        {t("reminder.section")}
+      </Text>
+      <GroupedCard>
           <GroupedRow
             accessory={
               <Switch
@@ -146,8 +151,7 @@ export function SettingsGuideSection() {
             label={t("reminder.replayOnboarding")}
             onPress={() => router.push("/welcome")}
           />
-        </GroupedCard>
-      </GroupedSection>
+      </GroupedCard>
     </View>
   )
 }

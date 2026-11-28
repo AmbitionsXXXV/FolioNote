@@ -13,6 +13,7 @@ import { haptics } from "@/lib/haptics"
 /** Distance between two ticks; one tick is one word. */
 const TICK_SPACING = 12
 const MAJOR_EVERY = 5
+const LABEL_WIDTH = 28
 
 /**
  * A horizontal ruler you drag like a dial: the value under the centre line
@@ -71,7 +72,11 @@ export function RulerWheel({
     onChange(next)
   }
 
-  const sidePadding = Math.max(0, width / 2)
+  // Each tick sits in the middle of its TICK_SPACING slot, so padding by half
+  // the width minus half a slot puts tick `min` under the centre line at
+  // offset 0 and tick `max` there at the far end.
+  const sidePadding = Math.max(0, width / 2 - TICK_SPACING / 2)
+  const centre = width / 2
 
   return (
     <View
@@ -114,10 +119,7 @@ export function RulerWheel({
               <View
                 className="items-center"
                 key={tick}
-                style={{
-                  width: TICK_SPACING,
-                  marginLeft: tick === min ? -TICK_SPACING / 2 : 0
-                }}
+                style={{ width: TICK_SPACING }}
               >
                 <View
                   className={cn(
@@ -128,12 +130,16 @@ export function RulerWheel({
                 {major ? (
                   <Text
                     className={cn(
-                      "absolute top-6 w-8 text-center text-[11px]",
+                      "absolute top-6 text-center text-[11px]",
                       tick === value
                         ? "font-semibold text-foreground"
                         : "text-muted"
                     )}
-                    style={{ fontVariant: ["tabular-nums"] }}
+                    style={{
+                      fontVariant: ["tabular-nums"],
+                      width: LABEL_WIDTH,
+                      left: (TICK_SPACING - LABEL_WIDTH) / 2
+                    }}
                   >
                     {tick}
                   </Text>
@@ -146,7 +152,7 @@ export function RulerWheel({
       <View
         className="absolute top-0 h-8 w-[3px] rounded-full bg-accent"
         pointerEvents="none"
-        style={{ left: sidePadding - 1.5 }}
+        style={{ left: centre - 1.5 }}
       />
     </View>
   )

@@ -1275,9 +1275,10 @@
         "receiptPlan_other": "{{count}} new words a day",
         "receiptPlanRemind_one": "{{count}} new word a day · reminder at {{time}}",
         "receiptPlanRemind_other": "{{count}} new words a day · reminder at {{time}}",
-        "receiptEmpty": "One stamp: day 1",
+        "receiptEmpty": "Nothing written yet. Sign up and start on page one.",
         "submit": "Create account and save",
-        "local": "Not now, keep it on this iPhone only"
+        "local": "Not now, keep it on this iPhone only",
+        "receiptStamp": "Stamped day 1"
       },
       "signIn": {
         "title": "Welcome back",
@@ -1290,7 +1291,8 @@
         "passwordMin": "At least 10 characters",
         "passwordPlaceholder": "Enter password",
         "showPassword": "Show password",
-        "hidePassword": "Hide password"
+        "hidePassword": "Hide password",
+        "nicknameRequired": "Enter a nickname"
       }
     }
   },

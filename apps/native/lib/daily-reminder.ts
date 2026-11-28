@@ -1,6 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import * as Notifications from "expo-notifications"
-import * as SecureStore from "expo-secure-store"
 
 /**
  * The daily study reminder: one repeating local notification on this device.
@@ -17,8 +16,8 @@ export const REMINDER_TIME_OPTIONS = [
   "22:00"
 ] as const
 
-const REMINDER_ID_KEY = "folio_daily_reminder_id"
-const REMINDER_TIME_KEY = "folio_daily_reminder_time"
+/** One fixed id, so rescheduling replaces the reminder instead of adding one. */
+const REMINDER_ID = "folio-daily-reminder"
 const reminderQueryKey = ["device-prefs", "daily-reminder"] as const
 
 export interface ReminderCopy {
@@ -31,51 +30,58 @@ const parseTime = (time: string) => {
   return { hour, minute }
 }
 
-async function cancelScheduled() {
-  const previousId = await SecureStore.getItemAsync(REMINDER_ID_KEY)
-  if (previousId) {
-    await Notifications.cancelScheduledNotificationAsync(previousId)
-    await SecureStore.deleteItemAsync(REMINDER_ID_KEY)
-  }
-}
+const pad = (value: number) => String(value).padStart(2, "0")
 
-/** The reminder time when one is scheduled, otherwise null. */
+/**
+ * The reminder time when one is scheduled, otherwise null. Read from the
+ * system's own schedule, so it can never disagree with what will fire.
+ */
 export async function loadReminderTime(): Promise<string | null> {
-  const id = await SecureStore.getItemAsync(REMINDER_ID_KEY)
-  if (!id) return null
-  return (await SecureStore.getItemAsync(REMINDER_TIME_KEY)) ?? null
+  const scheduled = await Notifications.getAllScheduledNotificationsAsync()
+  const reminder = scheduled.find((item) => item.identifier === REMINDER_ID)
+  if (!reminder) return null
+  const { trigger } = reminder
+  if (trigger && "hour" in trigger && "minute" in trigger) {
+    return `${pad(Number(trigger.hour))}:${pad(Number(trigger.minute))}`
+  }
+  const time = reminder.content.data?.time
+  return typeof time === "string" ? time : null
 }
 
 /**
- * Ask for notification permission (only now, when the reader turns the
- * reminder on) and schedule the daily notification. Returns false when the
- * reader declined, so the caller can turn the switch back off.
+ * Ask for notification permission if it hasn't been given yet. Returns
+ * whether notifications are allowed.
+ */
+export async function requestReminderPermission(): Promise<boolean> {
+  const current = await Notifications.getPermissionsAsync()
+  if (current.granted) return true
+  const asked = await Notifications.requestPermissionsAsync()
+  return asked.granted
+}
+
+/**
+ * Schedule (or move) the daily notification, asking for permission first
+ * when needed. Returns false when the reader declined, so the caller can
+ * turn the switch back off.
  */
 export async function scheduleDailyReminder(
   time: string,
   copy: ReminderCopy
 ): Promise<boolean> {
-  const current = await Notifications.getPermissionsAsync()
-  const permission = current.granted
-    ? current
-    : await Notifications.requestPermissionsAsync()
-  if (!permission.granted) return false
-
-  await cancelScheduled()
-  const id = await Notifications.scheduleNotificationAsync({
-    content: { title: copy.title, body: copy.body },
+  if (!(await requestReminderPermission())) return false
+  await Notifications.scheduleNotificationAsync({
+    identifier: REMINDER_ID,
+    content: { title: copy.title, body: copy.body, data: { time } },
     trigger: {
       type: Notifications.SchedulableTriggerInputTypes.DAILY,
       ...parseTime(time)
     }
   })
-  await SecureStore.setItemAsync(REMINDER_ID_KEY, id)
-  await SecureStore.setItemAsync(REMINDER_TIME_KEY, time)
   return true
 }
 
 export async function cancelDailyReminder(): Promise<void> {
-  await cancelScheduled()
+  await Notifications.cancelScheduledNotificationAsync(REMINDER_ID)
 }
 
 export function useReminderTime() {

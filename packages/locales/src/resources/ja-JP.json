@@ -1274,9 +1274,10 @@
         "receiptPlan_other": "毎日 {{count}} 語",
         "receiptPlanRemind_one": "毎日 {{count}} 語 · {{time}} にお知らせ",
         "receiptPlanRemind_other": "毎日 {{count}} 語 · {{time}} にお知らせ",
-        "receiptEmpty": "はんこ 1 つ：1 日目",
+        "receiptEmpty": "まだ何も書いていません。登録して最初のページから始めましょう。",
         "submit": "アカウントを作って保存",
-        "local": "登録せず、この iPhone だけに保存"
+        "local": "登録せず、この iPhone だけに保存",
+        "receiptStamp": "1日目のはんこ"
       },
       "signIn": {
         "title": "おかえりなさい",
@@ -1289,7 +1290,8 @@
         "passwordMin": "10 文字以上",
         "passwordPlaceholder": "パスワードを入力",
         "showPassword": "パスワードを表示",
-        "hidePassword": "パスワードを隠す"
+        "hidePassword": "パスワードを隠す",
+        "nicknameRequired": "ニックネームを入力してください"
       }
     }
   },

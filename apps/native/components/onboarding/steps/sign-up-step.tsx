@@ -4,11 +4,7 @@ import { useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Pressable, Text, TextInput, View } from "react-native"
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming
-} from "react-native-reanimated"
+import Animated, { FadeIn } from "react-native-reanimated"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { z } from "zod"
 
@@ -29,7 +25,7 @@ import {
 import { PaperSeal } from "../paper-seal"
 
 const PASSWORD_MIN_LENGTH = 10
-const FOLD_MS = 360
+const RECEIPT_TILT = { transform: [{ rotate: "-1.5deg" }] } as const
 
 type FieldErrors = Partial<Record<"name" | "email" | "password", string>>
 
@@ -37,6 +33,7 @@ export function SignUpStep({
   note,
   wordSaved,
   plan,
+  stamped,
   glyph,
   onBack,
   onSignIn,
@@ -45,6 +42,8 @@ export function SignUpStep({
   note: string | null
   wordSaved: boolean
   plan: OnboardingPlan | null
+  /** Whether day one was really stamped (skipping leaves it unstamped). */
+  stamped: boolean
   glyph: StampGlyph
   onBack: () => void
   onSignIn: () => void
@@ -61,23 +60,21 @@ export function SignUpStep({
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isGoingLocal, setIsGoingLocal] = useState(false)
   const { style: shakeStyle, shake } = useShake()
-  const fold = useSharedValue(0)
   const emailRef = useRef<ComponentRef<typeof TextInput>>(null)
   const passwordRef = useRef<ComponentRef<typeof TextInput>>(null)
 
-  const receiptStyle = useAnimatedStyle(() => ({
-    opacity: 1 - fold.value,
-    transform: [
-      { perspective: 900 },
-      { rotate: "-1.5deg" },
-      { rotateX: `${fold.value * 80}deg` },
-      { scale: 1 - 0.1 * fold.value }
-    ]
-  }))
+  // An error goes away as soon as its field is edited again.
+  const editField =
+    (field: keyof FieldErrors, set: (value: string) => void) =>
+    (value: string) => {
+      set(value)
+      if (errors[field]) setErrors((current) => ({ ...current, [field]: undefined }))
+      if (submitError) setSubmitError(null)
+    }
 
   const validate = (): FieldErrors => {
     const found: FieldErrors = {}
-    if (!name.trim()) found.name = t("auth.nameRequired")
+    if (!name.trim()) found.name = t("onboarding.flow.form.nicknameRequired")
     if (!z.email().safeParse(email.trim()).success)
       found.email = t("auth.invalidEmail")
     if (password.length < PASSWORD_MIN_LENGTH)
@@ -108,8 +105,8 @@ export function SignUpStep({
         return
       }
       haptics.done()
-      fold.value = withTiming(1, { duration: FOLD_MS })
-      // The session update moves the app to Today on its own.
+      // The session update moves the app to Today on its own; the button
+      // keeps spinning until then.
       queryClient.refetchQueries()
     } catch {
       setSubmitError(t("auth.signUpFailed"))
@@ -145,23 +142,25 @@ export function SignUpStep({
     wordSaved
       ? t("onboarding.flow.signUp.receiptWord", { word: DEMO_WORD.headword })
       : null,
-    planLine()
+    planLine(),
+    stamped ? t("onboarding.flow.signUp.receiptStamp") : null
   ].filter((line): line is string => line !== null)
 
   return (
     <View className="flex-1 bg-background">
-      <View className="absolute left-4 z-10" style={{ top: insets.top + 6 }}>
-        <GlassBackButton onPress={onBack} />
-      </View>
       <KeyboardAwareScrollView
         bottomOffset={24}
         contentContainerStyle={{
-          paddingTop: insets.top + 72,
+          paddingTop: insets.top + 6,
           paddingBottom: insets.bottom + 24
         }}
         keyboardShouldPersistTaps="handled"
       >
-        <View className="px-6">
+        {/* Scrolls with the page, so it never sits on top of the title. */}
+        <View className="px-4">
+          <GlassBackButton onPress={onBack} />
+        </View>
+        <View className="mt-[22px] px-6">
           <StepHeading
             subtitle={t("onboarding.flow.signUp.body")}
             title={t("onboarding.flow.signUp.title")}
@@ -177,7 +176,7 @@ export function SignUpStep({
               shadowRadius: 17,
               shadowOffset: { width: 0, height: 14 }
             },
-            receiptStyle
+            RECEIPT_TILT
           ]}
         >
           <View className="min-w-0 flex-1 gap-[7px]">
@@ -201,16 +200,19 @@ export function SignUpStep({
               </Text>
             )}
           </View>
-          <View
-            className="self-center"
-            style={{ transform: [{ rotate: "-8deg" }] }}
-          >
-            <PaperSeal
-              caption={t("onboarding.flow.stamp.dayOne")}
-              glyph={glyph}
-              size={72}
-            />
-          </View>
+          {stamped ? (
+            <Animated.View
+              className="self-center"
+              entering={FadeIn}
+              style={{ transform: [{ rotate: "-8deg" }] }}
+            >
+              <PaperSeal
+                caption={t("onboarding.flow.stamp.dayOne")}
+                glyph={glyph}
+                size={72}
+              />
+            </Animated.View>
+          ) : null}
         </Animated.View>
 
         <View className="mt-6 gap-4 px-4">
@@ -220,7 +222,7 @@ export function SignUpStep({
               autoComplete="nickname"
               error={errors.name}
               label={t("onboarding.flow.form.nickname")}
-              onChangeText={setName}
+              onChangeText={editField("name", setName)}
               onSubmitEditing={() => emailRef.current?.focus()}
               placeholder={t("onboarding.flow.form.nicknamePlaceholder")}
               returnKeyType="next"
@@ -234,7 +236,7 @@ export function SignUpStep({
               inputRef={emailRef}
               keyboardType="email-address"
               label={t("auth.email")}
-              onChangeText={setEmail}
+              onChangeText={editField("email", setEmail)}
               onSubmitEditing={() => passwordRef.current?.focus()}
               placeholder="name@example.com"
               returnKeyType="next"
@@ -249,7 +251,7 @@ export function SignUpStep({
               isLast
               isPassword
               label={t("auth.password")}
-              onChangeText={setPassword}
+              onChangeText={editField("password", setPassword)}
               onSubmitEditing={submit}
               placeholder={t("onboarding.flow.form.passwordMin")}
               returnKeyType="go"

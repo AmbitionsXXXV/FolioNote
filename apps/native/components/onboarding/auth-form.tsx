@@ -127,7 +127,7 @@ export function FormRow({
       ) : null}
       {isLast ? null : (
         <View
-          className="bg-divider"
+          className="bg-hairline"
           style={{ height: StyleSheet.hairlineWidth }}
         />
       )}

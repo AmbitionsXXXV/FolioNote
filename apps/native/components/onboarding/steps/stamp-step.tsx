@@ -34,15 +34,13 @@ const SEAL_SIZE = 168
 const DAYS_IN_WEEK = 7
 const SEAL_SPRING = { damping: 9, stiffness: 170, mass: 0.8 } as const
 
-/** Monday-first week around today, as dates. */
-const weekAround = (today: Date): Date[] => {
-  const mondayOffset = (today.getDay() + 6) % DAYS_IN_WEEK
-  return Array.from({ length: DAYS_IN_WEEK }, (_, index) => {
+/** The last seven days ending today, like the stamp row on Today. */
+const recentWeek = (today: Date): Date[] =>
+  Array.from({ length: DAYS_IN_WEEK }, (_, index) => {
     const day = new Date(today)
-    day.setDate(today.getDate() - mondayOffset + index)
+    day.setDate(today.getDate() - (DAYS_IN_WEEK - 1) + index)
     return day
   })
-}
 
 export function StampStep({
   glyph,
@@ -67,7 +65,7 @@ export function StampStep({
   const landed = useSharedValue(0)
   const ripple = useSharedValue(0)
   const today = new Date()
-  const week = weekAround(today)
+  const week = recentWeek(today)
   const caption = t("onboarding.flow.stamp.dayOne")
 
   const stampDown = () => {
@@ -230,7 +228,7 @@ export function StampStep({
                   "size-11 items-center justify-center rounded-full",
                   selected
                     ? "border-2 border-stamp"
-                    : "border border-divider bg-surface"
+                    : "border border-hairline bg-surface"
                 )}
                 key={option}
                 onPress={() => {

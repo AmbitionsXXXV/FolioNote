@@ -29,6 +29,32 @@ const meaningLanguageFor = (language: string): MeaningLanguage => {
  * write it. Each part is marked applied as soon as it lands, so a failure
  * (offline, server error) is simply retried on the next launch or sign-in.
  */
+const TITLE_MAX_LENGTH = 60
+
+/**
+ * The onboarding note as a normal note: the first line as its title and the
+ * whole text as its body (editor JSON plus plain text), so lists show a
+ * preview instead of "空白笔记".
+ */
+const noteEntry = (text: string) => {
+  const firstLine = text.split("\n")[0]?.trim() ?? text
+  const title =
+    firstLine.length > TITLE_MAX_LENGTH
+      ? `${firstLine.slice(0, TITLE_MAX_LENGTH)}…`
+      : firstLine
+  const paragraphs = text.split("\n").map((line) =>
+    line
+      ? { type: "paragraph", content: [{ type: "text", text: line }] }
+      : { type: "paragraph" }
+  )
+  return {
+    title,
+    contentText: text,
+    contentJson: JSON.stringify({ type: "doc", content: paragraphs }),
+    isInbox: true
+  }
+}
+
 export function OnboardingDraftApplier() {
   const { i18n } = useTranslation()
   const { dataService } = useDataServiceContext()
@@ -54,7 +80,7 @@ export function OnboardingDraftApplier() {
       const next: OnboardingDraft = { ...draft, applied: { ...draft.applied } }
 
       if (wanted.note && !next.applied.note && draft.note) {
-        await dataService.entries.create({ title: draft.note, isInbox: true })
+        await dataService.entries.create(noteEntry(draft.note))
         next.applied.note = true
         await saveOnboardingDraft(next)
       }

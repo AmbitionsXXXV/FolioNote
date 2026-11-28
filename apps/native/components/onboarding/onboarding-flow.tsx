@@ -84,6 +84,8 @@ export function OnboardingFlow({
   const [wordSaved, setWordSaved] = useState(false)
   const [plan, setPlan] = useState<OnboardingPlan | null>(null)
   const [glyph, setGlyph] = useState<StampGlyph | null>(null)
+  // Only a page that was really stamped shows a seal on the receipt.
+  const [stamped, setStamped] = useState(false)
   const isReplay = mode === "replay"
   const stampGlyph = glyph ?? savedGlyph ?? DEFAULT_STAMP_GLYPH
 
@@ -142,7 +144,10 @@ export function OnboardingFlow({
       const granted = await scheduleDailyReminder(DEFAULT_REMINDER_TIME, {
         title: t("reminder.title"),
         body: t("reminder.body")
-      }).catch(() => false)
+      }).catch((error: unknown) => {
+        console.warn("[Onboarding] Scheduling the reminder failed:", error)
+        return false
+      })
       if (!granted) final = { ...chosen, remind: false }
     }
     setPlan(final)
@@ -206,6 +211,7 @@ export function OnboardingFlow({
         return (
           <PlanStep
             initialPlan={plan ?? DEFAULT_PLAN}
+            isReplay={isReplay}
             onBack={back}
             onDone={finishPlan}
             onSkip={skipAction}
@@ -220,7 +226,11 @@ export function OnboardingFlow({
             }
             onBack={back}
             onGlyphChange={changeGlyph}
-            onNext={() => (isReplay ? onClose?.() : go("signUp"))}
+            onNext={() => {
+              setStamped(true)
+              if (isReplay) onClose?.()
+              else go("signUp")
+            }}
           />
         )
       case "signUp":
@@ -232,6 +242,7 @@ export function OnboardingFlow({
             onFinish={finish}
             onSignIn={goSignIn}
             plan={plan}
+            stamped={stamped}
             wordSaved={wordSaved}
           />
         )
