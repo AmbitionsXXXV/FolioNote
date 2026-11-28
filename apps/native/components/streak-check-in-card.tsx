@@ -68,33 +68,24 @@ function WeekStamp({
   return <View className={cn(base, "bg-surface-tertiary")} />
 }
 
-/** About the loaded card's height: padding, seal, week row and goal bar. */
-const CARD_PLACEHOLDER_HEIGHT = 300
-
-/**
- * Today's check-in on iPhone: the streak seal, this week's stamps and the
- * daily goal. Server-backed, so it stays hidden offline or signed out.
- */
-export function StreakCheckInCard({ enabled }: { enabled: boolean }) {
-  const { t, i18n } = useTranslation()
-  const stampGlyph = useStampGlyph()
-  const { data, isLoading } = useQuery({
+/** Today's streak, shared by the card and Today (which waits for it). */
+export const useTodayStreak = (enabled: boolean) =>
+  useQuery({
     ...orpc.streak.getToday.queryOptions({
       input: { timeZone: getDeviceTimeZone() }
     }),
     enabled
   })
-  // Hold the card's place while it loads, so Today doesn't jump down when
-  // it arrives (most visible right after sign-up).
-  if (!data && enabled && isLoading) {
-    return (
-      <View
-        accessibilityElementsHidden
-        className="mb-4 rounded-3xl bg-surface"
-        style={{ height: CARD_PLACEHOLDER_HEIGHT }}
-      />
-    )
-  }
+
+/**
+ * Today's check-in on iPhone: the streak seal, this week's stamps and the
+ * daily goal. Server-backed, so it stays hidden offline or signed out.
+ * Today holds the whole page until it has loaded, so there's no placeholder.
+ */
+export function StreakCheckInCard({ enabled }: { enabled: boolean }) {
+  const { t, i18n } = useTranslation()
+  const stampGlyph = useStampGlyph()
+  const { data } = useTodayStreak(enabled)
   if (!data) return null
 
   const ratio =

@@ -7,7 +7,10 @@ import { useTranslation } from "react-i18next"
 import { ActivityIndicator } from "react-native"
 
 import { Container } from "@/components/container"
-import { StreakCheckInCard } from "@/components/streak-check-in-card"
+import {
+  StreakCheckInCard,
+  useTodayStreak
+} from "@/components/streak-check-in-card"
 import { TodayContent } from "@/components/today-content"
 import {
   LocalModeBanner,
@@ -54,6 +57,10 @@ export default function TodayScreen() {
     queryFn: () => dataService?.review.getDueStats(getTzOffset()),
     enabled: !!dataService
   })
+
+  const { data: streakData, isLoading: isLoadingStreak } =
+    useTodayStreak(isSignedIn)
+  const isStreakPending = isSignedIn && !streakData && isLoadingStreak
 
   const { data: recentData, isLoading: isLoadingRecent } = useQuery({
     ...orpc.entries.list.queryOptions({ input: { filter: "all", limit: 8 } }),
@@ -125,6 +132,7 @@ export default function TodayScreen() {
             <StreakCheckInCard enabled={isSignedIn} />
           </>
         }
+        isHeaderPending={isStreakPending}
         isRefetching={isPullRefreshing}
         newCount={dueStats?.newCount ?? 0}
         onRefresh={() => {
