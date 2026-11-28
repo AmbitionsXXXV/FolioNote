@@ -115,42 +115,42 @@ export function SettingsGuideSection() {
         {t("reminder.section")}
       </Text>
       <GroupedCard>
-          <GroupedRow
-            accessory={
-              <Switch
-                accessibilityLabel={t("reminder.daily")}
-                disabled={isBusy || reminder.isPending}
-                ios_backgroundColor={divider}
-                onValueChange={(value) => {
-                  toggle(value).catch(() => undefined)
-                }}
-                trackColor={{ false: divider, true: accent }}
-                value={isOn}
-              />
-            }
-            icon={Notification01Icon}
-            label={t("reminder.daily")}
-            sublabel={t("reminder.dailyHint")}
-          />
-          {isOn ? (
-            <>
-              <RowSeparator />
-              <GroupedRow
-                icon={Clock01Icon}
-                iconTone="neutral"
-                label={t("reminder.time")}
-                onPress={pickTime}
-                value={time}
-              />
-            </>
-          ) : null}
-          <RowSeparator />
-          <GroupedRow
-            icon={BookOpen01Icon}
-            iconTone="neutral"
-            label={t("reminder.replayOnboarding")}
-            onPress={() => router.push("/welcome")}
-          />
+        <GroupedRow
+          accessory={
+            <Switch
+              accessibilityLabel={t("reminder.daily")}
+              disabled={isBusy || reminder.isPending}
+              ios_backgroundColor={divider}
+              onValueChange={(value) => {
+                toggle(value).catch(() => undefined)
+              }}
+              trackColor={{ false: divider, true: accent }}
+              value={isOn}
+            />
+          }
+          icon={Notification01Icon}
+          label={t("reminder.daily")}
+          sublabel={t("reminder.dailyHint")}
+        />
+        {isOn ? (
+          <>
+            <RowSeparator />
+            <GroupedRow
+              icon={Clock01Icon}
+              iconTone="neutral"
+              label={t("reminder.time")}
+              onPress={pickTime}
+              value={time}
+            />
+          </>
+        ) : null}
+        <RowSeparator />
+        <GroupedRow
+          icon={BookOpen01Icon}
+          iconTone="neutral"
+          label={t("reminder.replayOnboarding")}
+          onPress={() => router.push("/welcome")}
+        />
       </GroupedCard>
     </View>
   )

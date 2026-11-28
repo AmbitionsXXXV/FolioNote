@@ -42,11 +42,13 @@ const noteEntry = (text: string) => {
     firstLine.length > TITLE_MAX_LENGTH
       ? `${firstLine.slice(0, TITLE_MAX_LENGTH)}…`
       : firstLine
-  const paragraphs = text.split("\n").map((line) =>
-    line
-      ? { type: "paragraph", content: [{ type: "text", text: line }] }
-      : { type: "paragraph" }
-  )
+  const paragraphs = text
+    .split("\n")
+    .map((line) =>
+      line
+        ? { type: "paragraph", content: [{ type: "text", text: line }] }
+        : { type: "paragraph" }
+    )
   return {
     title,
     contentText: text,

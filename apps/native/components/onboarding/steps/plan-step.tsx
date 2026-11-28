@@ -299,22 +299,19 @@ export function PlanStep({
 
       {/* Stays at the bottom: the keyboard covers it rather than pushing it
           up over the number being typed. */}
-      <View
-          className="px-6 pt-2"
-          style={{ paddingBottom: insets.bottom + 12 }}
-        >
-          <PrimaryButton
-            isDisabled={!(plan.useNotes || plan.useJapanese)}
-            label={t("onboarding.flow.plan.done")}
-            onPress={() => onDone(plan)}
-            trailing={
-              <HugeiconsIcon
-                color={accentForeground}
-                icon={ArrowRight01Icon}
-                size={18}
-              />
-            }
-          />
+      <View className="px-6 pt-2" style={{ paddingBottom: insets.bottom + 12 }}>
+        <PrimaryButton
+          isDisabled={!(plan.useNotes || plan.useJapanese)}
+          label={t("onboarding.flow.plan.done")}
+          onPress={() => onDone(plan)}
+          trailing={
+            <HugeiconsIcon
+              color={accentForeground}
+              icon={ArrowRight01Icon}
+              size={18}
+            />
+          }
+        />
       </View>
     </View>
   )

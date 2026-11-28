@@ -68,7 +68,8 @@ export function SignUpStep({
     (field: keyof FieldErrors, set: (value: string) => void) =>
     (value: string) => {
       set(value)
-      if (errors[field]) setErrors((current) => ({ ...current, [field]: undefined }))
+      if (errors[field])
+        setErrors((current) => ({ ...current, [field]: undefined }))
       if (submitError) setSubmitError(null)
     }
 
