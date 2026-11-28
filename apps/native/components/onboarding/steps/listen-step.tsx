@@ -303,7 +303,7 @@ export function ListenStep({
           accessibilityViewIsModal
           className="absolute inset-x-2"
           entering={reduceMotion ? FadeIn : SlideInDown.springify().damping(18)}
-          style={{ bottom: Math.max(insets.bottom - 26, 8) }}
+          style={{ bottom: insets.bottom + 8 }}
         >
           <Glass
             className="rounded-[34px]"

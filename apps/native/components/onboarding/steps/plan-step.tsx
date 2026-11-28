@@ -165,12 +165,15 @@ export function PlanStep({
     }
   }
 
-  // Denied shows only the Settings line below; allowed and off says nothing.
+  // Denied shows only the Settings line below. Allowed always has a line, so
+  // the card keeps its height when the switch flips.
   const remindSubtitle = (() => {
     if (permission === "undetermined")
       return t("onboarding.flow.plan.remindSub")
-    if (permission === "granted" && plan.remind) {
-      return t("onboarding.flow.plan.remindSubGranted")
+    if (permission === "granted") {
+      return plan.remind
+        ? t("onboarding.flow.plan.remindSubGranted")
+        : t("onboarding.flow.plan.remindSubOff")
     }
     return null
   })()
