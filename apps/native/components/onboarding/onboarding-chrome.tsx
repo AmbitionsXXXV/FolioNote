@@ -33,7 +33,9 @@ export function Glass({
 }) {
   if (hasGlass) {
     return (
-      <GlassView glassEffectStyle="regular" isInteractive style={style}>
+      // Not interactive: interactive glass takes the first touch for its own
+      // lift, so a tap right after a slide or on a growing card was lost.
+      <GlassView glassEffectStyle="regular" style={style}>
         {children}
       </GlassView>
     )

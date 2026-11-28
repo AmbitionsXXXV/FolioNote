@@ -24,6 +24,7 @@ import {
   getReminderPermission,
   requestReminderPermission
 } from "@/lib/daily-reminder"
+import type { ReminderPermission } from "@/lib/daily-reminder"
 import { haptics } from "@/lib/haptics"
 import {
   DAILY_NEW_WORDS_MAX,
@@ -113,17 +114,20 @@ export function PlanStep({
   const divider = String(useCSSVariable("--color-hairline") ?? "gray")
   const [plan, setPlan] = useState(initialPlan)
   const [typed, setTyped] = useState<string | null>(null)
+  const [permission, setPermission] =
+    useState<ReminderPermission>("undetermined")
   // Notifications are off in system Settings: the switch can't turn on here.
-  const [isBlocked, setIsBlocked] = useState(false)
+  const isBlocked = permission === "denied"
 
   // The reminder starts on only when notifications are already allowed.
   useEffect(() => {
-    if (isReplay) return
     let isCurrent = true
     getReminderPermission()
-      .then((permission) => {
-        if (!isCurrent || permission === "granted") return
-        setPlan((current) => ({ ...current, remind: false }))
+      .then((current) => {
+        if (!isCurrent) return
+        setPermission(current)
+        if (isReplay || current === "granted") return
+        setPlan((plan) => ({ ...plan, remind: false }))
       })
       .catch((error: unknown) => {
         console.warn(
@@ -149,18 +153,27 @@ export function PlanStep({
   const toggleRemind = async (next: boolean) => {
     haptics.tap()
     if (!next || isReplay) {
-      setIsBlocked(false)
       change({ remind: next })
       return
     }
     change({ remind: true })
     const granted = await requestReminderPermission()
+    setPermission(granted ? "granted" : "denied")
     if (!granted) {
       haptics.error()
-      setIsBlocked(true)
       change({ remind: false })
     }
   }
+
+  // Denied shows only the Settings line below; allowed and off says nothing.
+  const remindSubtitle = (() => {
+    if (permission === "undetermined")
+      return t("onboarding.flow.plan.remindSub")
+    if (permission === "granted" && plan.remind) {
+      return t("onboarding.flow.plan.remindSubGranted")
+    }
+    return null
+  })()
 
   const typeCount = (text: string) => {
     const digits = text.replace(NON_DIGITS, "").slice(0, 2)
@@ -333,9 +346,9 @@ export function PlanStep({
             <Text className="text-base text-foreground">
               {t("onboarding.flow.plan.remind")}
             </Text>
-            <Text className="text-xs text-muted">
-              {t("onboarding.flow.plan.remindSub")}
-            </Text>
+            {remindSubtitle ? (
+              <Text className="text-xs text-muted">{remindSubtitle}</Text>
+            ) : null}
           </View>
           <Switch
             accessibilityLabel={t("onboarding.flow.plan.remind")}

@@ -1248,6 +1248,7 @@
         "unit": "words",
         "remind": "Remind me daily at 21:00",
         "remindSub": "Asks for notification access only when on",
+        "remindSubGranted": "You'll get a reminder every day at 21:00",
         "done": "Sounds good",
         "remindBlocked": "Notifications are off in Settings.",
         "openSettings": "Open Settings"

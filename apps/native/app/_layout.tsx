@@ -118,7 +118,7 @@ function StackLayout() {
       <Stack.Protected guard={canAccessApp}>
         <Stack.Screen
           name="(tabs)"
-          options={{ animation: "fade", headerShown: false }}
+          options={{ animation: "none", headerShown: false }}
         />
         <Stack.Screen
           name="profile"

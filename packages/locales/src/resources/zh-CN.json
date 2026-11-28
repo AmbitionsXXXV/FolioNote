@@ -101,6 +101,7 @@
         "unit": "个",
         "remind": "每天 21:00 提醒我",
         "remindSub": "打开时才会请求通知权限",
+        "remindSubGranted": "每天 21:00 会收到一条提醒",
         "done": "就这样",
         "remindBlocked": "通知已在系统设置里关闭。",
         "openSettings": "去设置"

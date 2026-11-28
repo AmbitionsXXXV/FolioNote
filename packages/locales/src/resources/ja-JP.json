@@ -1247,6 +1247,7 @@
         "unit": "語",
         "remind": "毎日 21:00 にお知らせ",
         "remindSub": "オンにしたときだけ通知の許可を求めます",
+        "remindSubGranted": "毎日 21:00 に通知が届きます",
         "done": "これでいく",
         "remindBlocked": "通知は設定でオフになっています。",
         "openSettings": "設定を開く"
