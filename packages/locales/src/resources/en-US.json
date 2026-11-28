@@ -1248,7 +1248,9 @@
         "unit": "words",
         "remind": "Remind me daily at 21:00",
         "remindSub": "Asks for notification access only when on",
-        "done": "Sounds good"
+        "done": "Sounds good",
+        "remindBlocked": "Notifications are off in Settings.",
+        "openSettings": "Open Settings"
       },
       "stamp": {
         "title": "Hold to stamp day one",
@@ -2100,7 +2102,8 @@
       "vocab_new": "Learned a new word",
       "entry_create": "Wrote a note",
       "article_read": "Finished an article",
-      "exam_complete": "Finished a quiz"
+      "exam_complete": "Finished a quiz",
+      "onboarding_stamp": "Stamped day one"
     },
     "toast": {
       "checkedIn": "Stamped! {{count}}-day streak",

@@ -6,7 +6,7 @@ import * as SecureStore from "expo-secure-store"
  * service (account or local mode), the word and the plan need an account.
  *
  * How it ends decides what is saved (design decision 2):
- * - sign-up: everything.
+ * - sign-up: everything, including the day-one stamp as a real check-in.
  * - sign-in to an existing account: only the note and the word; the
  *   existing daily plan stays untouched.
  * - local mode: the note now, the word once the reader signs in later.
@@ -36,8 +36,10 @@ export interface OnboardingDraft {
   note: string | null
   wordSaved: boolean
   plan: OnboardingPlan | null
+  /** When day one was stamped (ISO time), or null if it was skipped. */
+  stampedAt: string | null
   outcome: OnboardingOutcome | null
-  applied: { note: boolean; word: boolean; plan: boolean }
+  applied: { note: boolean; word: boolean; plan: boolean; stamp: boolean }
 }
 
 /** The demo word every step shares: write it, flip it, hear it. */
@@ -57,15 +59,22 @@ export const emptyDraft = (): OnboardingDraft => ({
   note: null,
   wordSaved: false,
   plan: null,
+  stampedAt: null,
   outcome: null,
-  applied: { note: false, word: false, plan: false }
+  applied: { note: false, word: false, plan: false, stamp: false }
 })
 
 export async function loadOnboardingDraft(): Promise<OnboardingDraft | null> {
   const raw = await SecureStore.getItemAsync(DRAFT_KEY)
   if (!raw) return null
   try {
-    return { ...emptyDraft(), ...(JSON.parse(raw) as OnboardingDraft) }
+    const stored = JSON.parse(raw) as Partial<OnboardingDraft>
+    const empty = emptyDraft()
+    return {
+      ...empty,
+      ...stored,
+      applied: { ...empty.applied, ...stored.applied }
+    }
   } catch {
     // A draft we cannot read is not worth crashing over; drop it.
     await SecureStore.deleteItemAsync(DRAFT_KEY)
@@ -88,7 +97,8 @@ export function wantedParts(draft: OnboardingDraft) {
   return {
     note: !!draft.note,
     word: draft.wordSaved,
-    plan: draft.outcome === "sign-up" && !!draft.plan
+    plan: draft.outcome === "sign-up" && !!draft.plan,
+    stamp: draft.outcome === "sign-up" && !!draft.stampedAt
   }
 }
 
@@ -97,6 +107,7 @@ export const isDraftSettled = (draft: OnboardingDraft): boolean => {
   return (
     (!wanted.note || draft.applied.note) &&
     (!wanted.word || draft.applied.word) &&
-    (!wanted.plan || draft.applied.plan)
+    (!wanted.plan || draft.applied.plan) &&
+    (!wanted.stamp || draft.applied.stamp)
   )
 }

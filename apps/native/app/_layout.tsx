@@ -111,10 +111,15 @@ function StackLayout() {
   } satisfies ComponentProps<typeof Stack.Screen>["options"]
 
   return (
-    <Stack screenOptions={{}}>
+    // The card colour behind every root screen, so switching from sign-up
+    // to the tabs never shows the default white in dark mode.
+    <Stack screenOptions={{ contentStyle: { backgroundColor } }}>
       {/* Protected routes for authenticated users or local mode */}
       <Stack.Protected guard={canAccessApp}>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen
+          name="(tabs)"
+          options={{ animation: "fade", headerShown: false }}
+        />
         <Stack.Screen
           name="profile"
           options={{ ...detailScreenOptions, title: t("nav.profile") }}

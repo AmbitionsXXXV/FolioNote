@@ -5,9 +5,9 @@ import {
 } from "@hugeicons-pro/core-stroke-rounded"
 import { HugeiconsIcon } from "@hugeicons/react-native"
 import { cn, useThemeColor } from "heroui-native"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { Pressable, Switch, Text, TextInput, View } from "react-native"
+import { Linking, Pressable, Switch, Text, TextInput, View } from "react-native"
 import {
   KeyboardAwareScrollView,
   KeyboardToolbar
@@ -20,7 +20,10 @@ import Animated, {
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { useCSSVariable } from "uniwind"
 
-import { requestReminderPermission } from "@/lib/daily-reminder"
+import {
+  getReminderPermission,
+  requestReminderPermission
+} from "@/lib/daily-reminder"
 import { haptics } from "@/lib/haptics"
 import {
   DAILY_NEW_WORDS_MAX,
@@ -110,6 +113,28 @@ export function PlanStep({
   const divider = String(useCSSVariable("--color-hairline") ?? "gray")
   const [plan, setPlan] = useState(initialPlan)
   const [typed, setTyped] = useState<string | null>(null)
+  // Notifications are off in system Settings: the switch can't turn on here.
+  const [isBlocked, setIsBlocked] = useState(false)
+
+  // The reminder starts on only when notifications are already allowed.
+  useEffect(() => {
+    if (isReplay) return
+    let isCurrent = true
+    getReminderPermission()
+      .then((permission) => {
+        if (!isCurrent || permission === "granted") return
+        setPlan((current) => ({ ...current, remind: false }))
+      })
+      .catch((error: unknown) => {
+        console.warn(
+          "[Onboarding] Reading notification permission failed:",
+          error
+        )
+      })
+    return () => {
+      isCurrent = false
+    }
+  }, [isReplay])
 
   const change = (patch: Partial<OnboardingPlan>) =>
     setPlan((current) => ({ ...current, ...patch }))
@@ -124,6 +149,7 @@ export function PlanStep({
   const toggleRemind = async (next: boolean) => {
     haptics.tap()
     if (!next || isReplay) {
+      setIsBlocked(false)
       change({ remind: next })
       return
     }
@@ -131,6 +157,7 @@ export function PlanStep({
     const granted = await requestReminderPermission()
     if (!granted) {
       haptics.error()
+      setIsBlocked(true)
       change({ remind: false })
     }
   }
@@ -140,6 +167,17 @@ export function PlanStep({
     setTyped(digits)
     const parsed = Number.parseInt(digits, 10)
     if (!Number.isNaN(parsed)) change({ dailyNewWords: clampCount(parsed) })
+  }
+
+  // Typing never stores 0, and an emptied field would keep the old value
+  // without showing it; on close both read as the minimum.
+  const settleTyped = () => {
+    const parsed = Number.parseInt(typed ?? "", 10)
+    const isBelowMin = Number.isNaN(parsed) || parsed < DAILY_NEW_WORDS_MIN
+    if (typed !== null && isBelowMin) {
+      change({ dailyNewWords: DAILY_NEW_WORDS_MIN })
+    }
+    setTyped(null)
   }
 
   return (
@@ -259,7 +297,7 @@ export function PlanStep({
                     className="min-w-[72px] text-center text-[44px] font-bold text-foreground"
                     keyboardType="number-pad"
                     maxLength={2}
-                    onBlur={() => setTyped(null)}
+                    onBlur={settleTyped}
                     onChangeText={typeCount}
                     selectTextOnFocus
                     style={{ fontVariant: ["tabular-nums"] }}
@@ -312,6 +350,29 @@ export function PlanStep({
             value={plan.remind}
           />
         </Animated.View>
+        {isBlocked ? (
+          <Animated.View
+            className="mt-2 flex-row flex-wrap items-center gap-x-1 px-1"
+            entering={FadeIn.duration(180)}
+          >
+            <Text className="text-[13px] text-muted">
+              {t("onboarding.flow.plan.remindBlocked")}
+            </Text>
+            <Pressable
+              accessibilityRole="link"
+              hitSlop={8}
+              onPress={() => {
+                Linking.openSettings().catch((error: unknown) => {
+                  console.warn("[Onboarding] Opening Settings failed:", error)
+                })
+              }}
+            >
+              <Text className="text-[13px] font-semibold text-accent">
+                {t("onboarding.flow.plan.openSettings")}
+              </Text>
+            </Pressable>
+          </Animated.View>
+        ) : null}
       </KeyboardAwareScrollView>
       <KeyboardToolbar>
         <KeyboardToolbar.Done text={t("common.done")} />

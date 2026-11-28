@@ -80,6 +80,13 @@ export function OnboardingDraftApplier() {
       }
       const wanted = wantedParts(draft)
       const next: OnboardingDraft = { ...draft, applied: { ...draft.applied } }
+      const timeZone = getDeviceTimeZone()
+
+      // A new account has no time zone yet, so its first activities would
+      // land on the UTC day. Tell the server ours before writing anything.
+      if (isAuthenticated) {
+        await client.streak.updateSettings({ timeZone })
+      }
 
       if (wanted.note && !next.applied.note && draft.note) {
         await dataService.entries.create(noteEntry(draft.note))
@@ -107,7 +114,7 @@ export function OnboardingDraftApplier() {
         await client.streak.updateSettings({
           ...(plan.useJapanese ? { languages: ["ja" as const] } : {}),
           remindAt,
-          timeZone: getDeviceTimeZone()
+          timeZone
         })
         if (plan.useJapanese) {
           await client.japanese.study.updatePlan({
@@ -119,6 +126,15 @@ export function OnboardingDraftApplier() {
           })
         }
         next.applied.plan = true
+        await saveOnboardingDraft(next)
+      }
+
+      if (wanted.stamp && !next.applied.stamp && isAuthenticated) {
+        await client.streak.stampOnboarding({
+          stampedAt: new Date(draft.stampedAt ?? Date.now()),
+          timeZone
+        })
+        next.applied.stamp = true
         await saveOnboardingDraft(next)
       }
 

@@ -4,6 +4,7 @@ import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { View } from "react-native"
 import Animated, {
+  Easing,
   FadeIn,
   SlideInLeft,
   SlideInRight,
@@ -43,6 +44,8 @@ type Step =
   | "plan"
   | "stamp"
   | "signUp"
+
+const STEP_SLIDE_MS = 260
 
 const DEFAULT_PLAN: OnboardingPlan = {
   useNotes: true,
@@ -84,8 +87,9 @@ export function OnboardingFlow({
   const [wordSaved, setWordSaved] = useState(false)
   const [plan, setPlan] = useState<OnboardingPlan | null>(null)
   const [glyph, setGlyph] = useState<StampGlyph | null>(null)
-  // Only a page that was really stamped shows a seal on the receipt.
-  const [stamped, setStamped] = useState(false)
+  // Only a page that was really stamped shows a seal on the receipt, and
+  // only then does day one count as a check-in after sign-up.
+  const [stampedAt, setStampedAt] = useState<string | null>(null)
   const isReplay = mode === "replay"
   const stampGlyph = glyph ?? savedGlyph ?? DEFAULT_STAMP_GLYPH
 
@@ -117,8 +121,9 @@ export function OnboardingFlow({
       note,
       wordSaved,
       plan,
+      stampedAt,
       outcome,
-      applied: { note: false, word: false, plan: false }
+      applied: { note: false, word: false, plan: false, stamp: false }
     })
     await markSeen()
   }
@@ -163,9 +168,11 @@ export function OnboardingFlow({
 
   const entering = (() => {
     if (reduceMotion) return FadeIn.duration(220)
+    // A timed slide, not a spring: a spring's long settling tail kept the
+    // new step from taking its first tap.
     return (direction === 1 ? SlideInRight : SlideInLeft)
-      .springify()
-      .damping(22)
+      .duration(STEP_SLIDE_MS)
+      .easing(Easing.out(Easing.cubic))
   })()
   const skipAction = isReplay ? onClose : skip
 
@@ -227,7 +234,7 @@ export function OnboardingFlow({
             onBack={back}
             onGlyphChange={changeGlyph}
             onNext={() => {
-              setStamped(true)
+              setStampedAt((at) => at ?? new Date().toISOString())
               if (isReplay) onClose?.()
               else go("signUp")
             }}
@@ -242,7 +249,7 @@ export function OnboardingFlow({
             onFinish={finish}
             onSignIn={goSignIn}
             plan={plan}
-            stamped={stamped}
+            stamped={stampedAt !== null}
             wordSaved={wordSaved}
           />
         )

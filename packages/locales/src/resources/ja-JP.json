@@ -1247,7 +1247,9 @@
         "unit": "語",
         "remind": "毎日 21:00 にお知らせ",
         "remindSub": "オンにしたときだけ通知の許可を求めます",
-        "done": "これでいく"
+        "done": "これでいく",
+        "remindBlocked": "通知は設定でオフになっています。",
+        "openSettings": "設定を開く"
       },
       "stamp": {
         "title": "長押しで、1 日目のはんこ",
@@ -2096,7 +2098,8 @@
       "vocab_new": "新しい単語を学習",
       "entry_create": "ノートを作成",
       "article_read": "記事を読了",
-      "exam_complete": "テストを完了"
+      "exam_complete": "テストを完了",
+      "onboarding_stamp": "最初のはんこを押した"
     },
     "toast": {
       "checkedIn": "ハンコ！{{count}} 日連続",

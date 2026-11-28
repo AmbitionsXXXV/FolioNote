@@ -101,7 +101,9 @@
         "unit": "个",
         "remind": "每天 21:00 提醒我",
         "remindSub": "打开时才会请求通知权限",
-        "done": "就这样"
+        "done": "就这样",
+        "remindBlocked": "通知已在系统设置里关闭。",
+        "openSettings": "去设置"
       },
       "stamp": {
         "title": "按住，盖下第一天",
@@ -2096,7 +2098,8 @@
       "vocab_new": "学新词",
       "entry_create": "记了一条笔记",
       "article_read": "读完一篇文章",
-      "exam_complete": "完成一套测验"
+      "exam_complete": "完成一套测验",
+      "onboarding_stamp": "盖下第一个章"
     },
     "toast": {
       "checkedIn": "盖章！连续 {{count}} 天",

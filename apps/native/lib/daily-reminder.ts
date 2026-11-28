@@ -48,6 +48,15 @@ export async function loadReminderTime(): Promise<string | null> {
   return typeof time === "string" ? time : null
 }
 
+export type ReminderPermission = "granted" | "denied" | "undetermined"
+
+/** Where notification permission stands, without asking. */
+export async function getReminderPermission(): Promise<ReminderPermission> {
+  const current = await Notifications.getPermissionsAsync()
+  if (current.granted) return "granted"
+  return current.canAskAgain ? "undetermined" : "denied"
+}
+
 /**
  * Ask for notification permission if it hasn't been given yet. Returns
  * whether notifications are allowed.

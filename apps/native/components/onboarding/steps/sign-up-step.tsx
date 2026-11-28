@@ -2,7 +2,7 @@ import { formatDate } from "@folionote/locales"
 import type { ComponentRef } from "react"
 import { useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { Pressable, Text, TextInput, View } from "react-native"
+import { Keyboard, Pressable, Text, TextInput, View } from "react-native"
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
 import Animated, { FadeIn } from "react-native-reanimated"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
@@ -91,6 +91,9 @@ export function SignUpStep({
       shake()
       return
     }
+    // Close the keypad first: Today opening under it lays its large title
+    // out with the keypad's inset and sits too low.
+    Keyboard.dismiss()
     setIsSubmitting(true)
     try {
       await onFinish("sign-up")
