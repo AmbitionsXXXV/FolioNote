@@ -10,6 +10,8 @@ import { useTranslation } from "react-i18next"
 import { RefreshControl, ScrollView, Text } from "react-native"
 import Animated, { LinearTransition } from "react-native-reanimated"
 
+import { useIsOnboardingLanding } from "@/lib/onboarding-landing"
+
 import {
   GroupedCard,
   GroupedRow,
@@ -49,6 +51,11 @@ export function TodayContent({
 }: TodayContentProps) {
   const { t, i18n } = useTranslation()
   const accentColor = useThemeColor("accent")
+  // Only while the first page lands after sign-up; any other launch shows
+  // the final layout without motion (the streak card's placeholder swap
+  // would otherwise slide everything on every cold launch).
+  const isLanding = useIsOnboardingLanding()
+  const sectionLayout = isLanding ? SECTION_LAYOUT : undefined
 
   const dateString = formatDate(new Date(), {
     locale: i18n.language,
@@ -79,7 +86,7 @@ export function TodayContent({
       {/* Animated so a list that grows after sign-up (the first page's word
           and plan landing) eases the sections below instead of jumping. Clipped, so the new row is
           revealed by the growing frame rather than drawn over what follows. */}
-      <Animated.View className="overflow-hidden" layout={SECTION_LAYOUT}>
+      <Animated.View className="overflow-hidden" layout={sectionLayout}>
         <GroupedSection title={t("today.todoTitle")}>
           <GroupedCard>
             {isAllDone ? (
@@ -109,7 +116,7 @@ export function TodayContent({
       </Animated.View>
 
       {footer ? (
-        <Animated.View layout={SECTION_LAYOUT}>{footer}</Animated.View>
+        <Animated.View layout={sectionLayout}>{footer}</Animated.View>
       ) : null}
     </ScrollView>
   )

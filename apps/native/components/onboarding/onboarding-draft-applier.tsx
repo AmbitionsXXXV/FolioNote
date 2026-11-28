@@ -13,6 +13,7 @@ import {
   wantedParts
 } from "@/lib/onboarding-draft"
 import type { OnboardingDraft } from "@/lib/onboarding-draft"
+import { markOnboardingLanding } from "@/lib/onboarding-landing"
 import { getDeviceTimeZone } from "@/lib/study-day"
 import { client, queryClient } from "@/utils/orpc"
 
@@ -137,6 +138,12 @@ export function OnboardingDraftApplier() {
         next.applied.stamp = true
         await saveOnboardingDraft(next)
       }
+
+      const parts = ["note", "word", "plan", "stamp"] as const
+      const landedNow = parts.some(
+        (part) => next.applied[part] && !draft.applied[part]
+      )
+      if (landedNow) markOnboardingLanding()
 
       if (isDraftSettled(next)) {
         await clearOnboardingDraft()
