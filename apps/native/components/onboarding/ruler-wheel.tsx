@@ -1,6 +1,6 @@
 import { cn } from "heroui-native"
 import type { ComponentRef } from "react"
-import { useEffect, useRef, useState } from "react"
+import { Fragment, useEffect, useRef, useState } from "react"
 import { ScrollView, Text, View } from "react-native"
 import type {
   LayoutChangeEvent,
@@ -14,6 +14,9 @@ import { haptics } from "@/lib/haptics"
 const TICK_SPACING = 12
 const MAJOR_EVERY = 5
 const LABEL_WIDTH = 28
+/** Edge fade: strips this wide, from nearly solid at the edge inwards. */
+const FADE_STEP = 6
+const FADE_STEPS = [0.92, 0.7, 0.45, 0.2] as const
 
 /**
  * A horizontal ruler you drag like a dial: the value under the centre line
@@ -149,6 +152,22 @@ export function RulerWheel({
           })}
         </ScrollView>
       ) : null}
+      {/* Ticks and labels fade out at both ends instead of being cut off:
+          a few strips of the card colour, more opaque towards the edge. */}
+      {FADE_STEPS.map((opacity, index) => (
+        <Fragment key={opacity}>
+          <View
+            className="absolute top-0 bottom-0 bg-surface"
+            pointerEvents="none"
+            style={{ left: index * FADE_STEP, width: FADE_STEP, opacity }}
+          />
+          <View
+            className="absolute top-0 bottom-0 bg-surface"
+            pointerEvents="none"
+            style={{ right: index * FADE_STEP, width: FADE_STEP, opacity }}
+          />
+        </Fragment>
+      ))}
       <View
         className="absolute top-0 h-8 w-[3px] rounded-full bg-accent"
         pointerEvents="none"

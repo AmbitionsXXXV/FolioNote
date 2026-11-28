@@ -8,7 +8,10 @@ import { cn, useThemeColor } from "heroui-native"
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { Pressable, Switch, Text, TextInput, View } from "react-native"
-import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
+import {
+  KeyboardAwareScrollView,
+  KeyboardToolbar
+} from "react-native-keyboard-controller"
 import Animated, {
   FadeIn,
   FadeOut,
@@ -34,6 +37,9 @@ import {
 import { RulerWheel } from "../ruler-wheel"
 
 const NON_DIGITS = /[^0-9]/g
+/** The floating top bar: its offset under the status bar plus the 44pt row. */
+const TOP_BAR_HEIGHT = 58
+const KEYPAD_CLEARANCE = 96
 const clampCount = (count: number) =>
   Math.max(DAILY_NEW_WORDS_MIN, Math.min(DAILY_NEW_WORDS_MAX, count))
 /** Roughly two new words a minute, never less than a minute. */
@@ -138,9 +144,17 @@ export function PlanStep({
 
   return (
     <View className="flex-1 bg-background">
+      {/* A solid band under the top bar, so the title never shows through
+          it when the keypad scrolls the page up. */}
+      <View
+        className="absolute inset-x-0 top-0 z-[5] bg-background"
+        style={{ height: insets.top + TOP_BAR_HEIGHT }}
+      />
       <OnboardingTopBar onBack={onBack} onSkip={onSkip} progress={4} />
       <KeyboardAwareScrollView
-        bottomOffset={24}
+        // Room for the ruler and its labels under the number, above the
+        // keypad's toolbar.
+        bottomOffset={KEYPAD_CLEARANCE}
         contentContainerStyle={{
           paddingTop: insets.top + 72,
           paddingHorizontal: 24,
@@ -232,26 +246,29 @@ export function PlanStep({
                   })}
                 </Text>
               </View>
-              <View className="flex-row items-baseline justify-center gap-1">
-                <TextInput
-                  accessibilityHint={t("onboarding.flow.plan.countHint", {
-                    min: DAILY_NEW_WORDS_MIN,
-                    max: DAILY_NEW_WORDS_MAX
-                  })}
-                  accessibilityLabel={t("onboarding.flow.plan.newWords")}
-                  className="min-w-[72px] text-center text-[44px] font-bold text-foreground"
-                  keyboardType="number-pad"
-                  maxLength={2}
-                  onBlur={() => setTyped(null)}
-                  onChangeText={typeCount}
-                  returnKeyType="done"
-                  selectTextOnFocus
-                  style={{ fontVariant: ["tabular-nums"] }}
-                  value={typed ?? String(plan.dailyNewWords)}
-                />
-                <Text className="text-base text-muted">
-                  {t("onboarding.flow.plan.unit")}
-                </Text>
+              {/* The number alone is centred, on the ruler's needle; the unit
+                  hangs off its right edge. */}
+              <View className="items-center">
+                <View>
+                  <TextInput
+                    accessibilityHint={t("onboarding.flow.plan.countHint", {
+                      min: DAILY_NEW_WORDS_MIN,
+                      max: DAILY_NEW_WORDS_MAX
+                    })}
+                    accessibilityLabel={t("onboarding.flow.plan.newWords")}
+                    className="min-w-[72px] text-center text-[44px] font-bold text-foreground"
+                    keyboardType="number-pad"
+                    maxLength={2}
+                    onBlur={() => setTyped(null)}
+                    onChangeText={typeCount}
+                    selectTextOnFocus
+                    style={{ fontVariant: ["tabular-nums"] }}
+                    value={typed ?? String(plan.dailyNewWords)}
+                  />
+                  <Text className="absolute bottom-3 left-full ml-1 text-base text-muted">
+                    {t("onboarding.flow.plan.unit")}
+                  </Text>
+                </View>
               </View>
               <RulerWheel
                 accessibilityLabel={t("onboarding.flow.plan.newWords")}
@@ -296,6 +313,9 @@ export function PlanStep({
           />
         </Animated.View>
       </KeyboardAwareScrollView>
+      <KeyboardToolbar>
+        <KeyboardToolbar.Done text={t("common.done")} />
+      </KeyboardToolbar>
 
       {/* Stays at the bottom: the keyboard covers it rather than pushing it
           up over the number being typed. */}

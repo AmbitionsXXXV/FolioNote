@@ -32,6 +32,9 @@ import { PaperSeal } from "../paper-seal"
 
 const SEAL_SIZE = 168
 const DAYS_IN_WEEK = 7
+/** Matches the default streak setting: a study day starts at 4 a.m. */
+const DAY_START_HOUR = 4
+const HOUR_MS = 60 * 60 * 1000
 const SEAL_SPRING = { damping: 9, stiffness: 170, mass: 0.8 } as const
 
 /** The last seven days ending today, like the stamp row on Today. */
@@ -64,7 +67,8 @@ export function StampStep({
   const hold = useSharedValue(0)
   const landed = useSharedValue(0)
   const ripple = useSharedValue(0)
-  const today = new Date()
+  // The study day, which (like Today) only turns over at 4 a.m.
+  const today = new Date(Date.now() - DAY_START_HOUR * HOUR_MS)
   const week = recentWeek(today)
   const caption = t("onboarding.flow.stamp.dayOne")
 
