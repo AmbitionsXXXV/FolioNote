@@ -45,11 +45,16 @@ export default function AuthLayout() {
           fullScreenGestureEnabled: true
         }}
       >
-        <Stack.Screen name="onboarding" options={{ headerShown: false }} />
-        <Stack.Screen name="sign-in" options={{ title: t("auth.signIn") }} />
+        {/* No edge swipe: on a first run it would go back to sign-in, which
+            the reader never opened. */}
         <Stack.Screen
-          name="sign-up"
-          options={{ title: t("auth.createAccount") }}
+          name="onboarding"
+          options={{ gestureEnabled: false, headerShown: false }}
+        />
+        {/* The page draws its own glass back button; no title bar. */}
+        <Stack.Screen
+          name="sign-in"
+          options={{ headerShown: false, title: t("auth.signIn") }}
         />
       </Stack>
     </View>

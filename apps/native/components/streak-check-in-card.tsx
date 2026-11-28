@@ -4,6 +4,7 @@ import { cn } from "heroui-native"
 import { useTranslation } from "react-i18next"
 import { Text, View } from "react-native"
 
+import { useStampGlyph } from "@/lib/stamp-glyph"
 import { getDeviceTimeZone, studyDayToDate } from "@/lib/study-day"
 import { orpc } from "@/utils/orpc"
 
@@ -67,18 +68,24 @@ function WeekStamp({
   return <View className={cn(base, "bg-surface-tertiary")} />
 }
 
-/**
- * Today's check-in on iPhone: the streak seal, this week's stamps and the
- * daily goal. Server-backed, so it stays hidden offline or signed out.
- */
-export function StreakCheckInCard({ enabled }: { enabled: boolean }) {
-  const { t, i18n } = useTranslation()
-  const { data } = useQuery({
+/** Today's streak, shared by the card and Today (which waits for it). */
+export const useTodayStreak = (enabled: boolean) =>
+  useQuery({
     ...orpc.streak.getToday.queryOptions({
       input: { timeZone: getDeviceTimeZone() }
     }),
     enabled
   })
+
+/**
+ * Today's check-in on iPhone: the streak seal, this week's stamps and the
+ * daily goal. Server-backed, so it stays hidden offline or signed out.
+ * Today holds the whole page until it has loaded, so there's no placeholder.
+ */
+export function StreakCheckInCard({ enabled }: { enabled: boolean }) {
+  const { t, i18n } = useTranslation()
+  const stampGlyph = useStampGlyph()
+  const { data } = useTodayStreak(enabled)
   if (!data) return null
 
   const ratio =
@@ -167,7 +174,7 @@ export function StreakCheckInCard({ enabled }: { enabled: boolean }) {
                 date={day.date}
                 freezeMark={t("streak.freezeMark")}
                 isToday={isToday}
-                mark={t("streak.stampMark")}
+                mark={stampGlyph ?? t("streak.stampMark")}
                 status={day.status}
               />
             </View>
