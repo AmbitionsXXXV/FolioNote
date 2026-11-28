@@ -19,11 +19,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { haptics } from "@/lib/haptics"
 import type { RatingFeel } from "@/lib/haptics"
 
-import {
-  OnboardingTopBar,
-  PrimaryButton,
-  StepHeading
-} from "../onboarding-chrome"
+import { PrimaryButton, StepHeading } from "../onboarding-chrome"
 
 const FLIP_MS = 520
 const FLIP_EASING = Easing.bezier(0.2, 0.8, 0.2, 1)
@@ -74,15 +70,7 @@ function TimelineStop({ label, isHit }: { label: string; isHit: boolean }) {
   )
 }
 
-export function FlipStep({
-  onBack,
-  onSkip,
-  onNext
-}: {
-  onBack: () => void
-  onSkip?: () => void
-  onNext: () => void
-}) {
+export function FlipStep({ onNext }: { onNext: () => void }) {
   const { t } = useTranslation()
   const insets = useSafeAreaInsets()
   const reduceMotion = useReducedMotion()
@@ -140,7 +128,6 @@ export function FlipStep({
 
   return (
     <View className="flex-1 bg-background">
-      <OnboardingTopBar onBack={onBack} onSkip={onSkip} progress={2} />
       <View className="flex-1 px-6" style={{ paddingTop: insets.top + 72 }}>
         <View style={{ zIndex: 2 }}>
           <StepHeading

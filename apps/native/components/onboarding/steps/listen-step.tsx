@@ -10,11 +10,10 @@ import * as Speech from "expo-speech"
 import { cn, useThemeColor } from "heroui-native"
 import { useCallback, useEffect, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { Pressable, Text, View } from "react-native"
+import { Pressable, Text, useWindowDimensions, View } from "react-native"
 import Animated, {
   Easing,
   FadeIn,
-  SlideInDown,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
@@ -31,12 +30,7 @@ import { haptics } from "@/lib/haptics"
 import { speakJapanese } from "@/lib/japanese-speech"
 import { DEMO_WORD } from "@/lib/onboarding-draft"
 
-import {
-  Glass,
-  OnboardingTopBar,
-  PrimaryButton,
-  StepHeading
-} from "../onboarding-chrome"
+import { Glass, PrimaryButton, StepHeading } from "../onboarding-chrome"
 
 /** The spoken line, cut into the pieces that light up as they are read. */
 const CHUNKS = ["木漏れ日", "が", "とても", "きれい", "でした", "。"] as const
@@ -115,16 +109,39 @@ function WaveBar({
   )
 }
 
+const SHEET_RISE_MS = 320
+
+/**
+ * Raises the word sheet with a transform instead of an `entering` animation.
+ * Reanimated holds back an entering view's own layout updates until its
+ * animation settles, so when "Saved" made the sheet taller the native sheet
+ * kept its old frame for the spring's long tail: Next was drawn half off
+ * screen and the first tap on it landed on the saved pill. Timed, not a
+ * spring, so the sheet is in place by the time a finger gets there.
+ */
+function useSheetRise(open: boolean, reduceMotion: boolean) {
+  const { height } = useWindowDimensions()
+  const shown = useSharedValue(0)
+  useEffect(() => {
+    if (!open) return
+    shown.value = withTiming(1, {
+      duration: SHEET_RISE_MS,
+      easing: Easing.out(Easing.cubic)
+    })
+  }, [open, reduceMotion, shown])
+  return useAnimatedStyle(() =>
+    reduceMotion
+      ? { opacity: shown.value }
+      : { transform: [{ translateY: (1 - shown.value) * height }] }
+  )
+}
+
 export function ListenStep({
   initialSaved,
-  onBack,
-  onSkip,
   onSaved,
   onNext
 }: {
   initialSaved: boolean
-  onBack: () => void
-  onSkip?: () => void
   onSaved: () => void
   onNext: () => void
 }) {
@@ -146,6 +163,7 @@ export function ListenStep({
   const [spoken, setSpoken] = useState<number | null>(null)
   const [open, setOpen] = useState(initialSaved)
   const [saved, setSaved] = useState(initialSaved)
+  const sheetStyle = useSheetRise(open, reduceMotion)
 
   const play = useCallback(() => {
     setPlaying(true)
@@ -184,7 +202,6 @@ export function ListenStep({
 
   return (
     <View className="flex-1 bg-background">
-      <OnboardingTopBar onBack={onBack} onSkip={onSkip} progress={3} />
       <View className="flex-1 px-6" style={{ paddingTop: insets.top + 72 }}>
         <StepHeading
           subtitle={t("onboarding.flow.listen.body")}
@@ -302,8 +319,7 @@ export function ListenStep({
           accessibilityLabel={DEMO_WORD.headword}
           accessibilityViewIsModal
           className="absolute inset-x-2"
-          entering={reduceMotion ? FadeIn : SlideInDown.springify().damping(18)}
-          style={{ bottom: insets.bottom + 8 }}
+          style={[{ bottom: insets.bottom + 8 }, sheetStyle]}
         >
           <Glass
             className="rounded-[34px]"

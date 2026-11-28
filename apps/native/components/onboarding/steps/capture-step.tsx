@@ -22,12 +22,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { haptics } from "@/lib/haptics"
 
-import {
-  Glass,
-  OnboardingTopBar,
-  PrimaryButton,
-  StepHeading
-} from "../onboarding-chrome"
+import { Glass, PrimaryButton, StepHeading } from "../onboarding-chrome"
 
 /** How long the card takes to fly up before it lands (the drop haptic). */
 const LAND_AFTER_MS = 380
@@ -53,14 +48,10 @@ const flyIntoInbox = () => {
 
 export function CaptureStep({
   initialNote,
-  onBack,
-  onSkip,
   onCaptured,
   onNext
 }: {
   initialNote: string | null
-  onBack: () => void
-  onSkip?: () => void
   onCaptured: (note: string) => void
   onNext: () => void
 }) {
@@ -92,8 +83,6 @@ export function CaptureStep({
 
   return (
     <View className="flex-1 bg-background">
-      <OnboardingTopBar onBack={onBack} onSkip={onSkip} progress={1} />
-
       <View className="flex-1 px-6" style={{ paddingTop: insets.top + 72 }}>
         <StepHeading
           subtitle={t("onboarding.flow.capture.body")}

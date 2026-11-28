@@ -23,11 +23,7 @@ import { STAMP_GLYPHS } from "@/lib/stamp-glyph"
 import type { StampGlyph } from "@/lib/stamp-glyph"
 
 import { HoldToStamp } from "../hold-to-stamp"
-import {
-  OnboardingTopBar,
-  PrimaryButton,
-  StepHeading
-} from "../onboarding-chrome"
+import { PrimaryButton, StepHeading } from "../onboarding-chrome"
 import { PaperSeal } from "../paper-seal"
 
 const SEAL_SIZE = 168
@@ -48,13 +44,11 @@ const recentWeek = (today: Date): Date[] =>
 export function StampStep({
   glyph,
   onGlyphChange,
-  onBack,
   onNext,
   nextLabel
 }: {
   glyph: StampGlyph
   onGlyphChange: (glyph: StampGlyph) => void
-  onBack: () => void
   onNext: () => void
   nextLabel: string
 }) {
@@ -115,7 +109,6 @@ export function StampStep({
 
   return (
     <View className="flex-1 bg-background">
-      <OnboardingTopBar onBack={onBack} progress={5} />
       <View className="flex-1 px-6" style={{ paddingTop: insets.top + 72 }}>
         <StepHeading
           subtitle={

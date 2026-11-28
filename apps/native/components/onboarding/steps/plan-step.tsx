@@ -33,11 +33,7 @@ import {
 } from "@/lib/onboarding-draft"
 import type { JapaneseLevel, OnboardingPlan } from "@/lib/onboarding-draft"
 
-import {
-  OnboardingTopBar,
-  PrimaryButton,
-  StepHeading
-} from "../onboarding-chrome"
+import { PrimaryButton, StepHeading } from "../onboarding-chrome"
 import { RulerWheel } from "../ruler-wheel"
 
 const NON_DIGITS = /[^0-9]/g
@@ -96,15 +92,11 @@ function UseCard({
 export function PlanStep({
   initialPlan,
   isReplay = false,
-  onBack,
-  onSkip,
   onDone
 }: {
   initialPlan: OnboardingPlan
   /** The walk-through again from Settings: never asks for permission. */
   isReplay?: boolean
-  onBack: () => void
-  onSkip?: () => void
   onDone: (plan: OnboardingPlan) => void
 }) {
   const { t } = useTranslation()
@@ -204,7 +196,6 @@ export function PlanStep({
         className="absolute inset-x-0 top-0 z-[5] bg-background"
         style={{ height: insets.top + TOP_BAR_HEIGHT }}
       />
-      <OnboardingTopBar onBack={onBack} onSkip={onSkip} progress={4} />
       <KeyboardAwareScrollView
         // Room for the ruler and its labels under the number, above the
         // keypad's toolbar.

@@ -28,6 +28,7 @@ import {
 } from "@/lib/stamp-glyph"
 import type { StampGlyph } from "@/lib/stamp-glyph"
 
+import { OnboardingTopBar } from "./onboarding-chrome"
 import { CaptureStep } from "./steps/capture-step"
 import { CoverStep } from "./steps/cover-step"
 import { FlipStep } from "./steps/flip-step"
@@ -46,6 +47,21 @@ type Step =
   | "signUp"
 
 const STEP_SLIDE_MS = 260
+
+/**
+ * Steps under the shared top bar. The bar stays put while the page slides,
+ * so back is under the finger right after a step change: inside the page it
+ * slid in with it, and a tap during the slide met no button.
+ */
+const TOP_BAR_STEPS: Partial<
+  Record<Step, { progress: number; canSkip: boolean }>
+> = {
+  capture: { progress: 1, canSkip: true },
+  flip: { progress: 2, canSkip: true },
+  listen: { progress: 3, canSkip: true },
+  plan: { progress: 4, canSkip: true },
+  stamp: { progress: 5, canSkip: false }
+}
 
 const DEFAULT_PLAN: OnboardingPlan = {
   useNotes: true,
@@ -175,6 +191,7 @@ export function OnboardingFlow({
       .easing(Easing.out(Easing.cubic))
   })()
   const skipAction = isReplay ? onClose : skip
+  const topBar = TOP_BAR_STEPS[step]
 
   const renderStep = () => {
     switch (step) {
@@ -190,28 +207,18 @@ export function OnboardingFlow({
         return (
           <CaptureStep
             initialNote={note}
-            onBack={back}
             onCaptured={setNote}
             onNext={() => go("flip")}
-            onSkip={skipAction}
           />
         )
       case "flip":
-        return (
-          <FlipStep
-            onBack={back}
-            onNext={() => go("listen")}
-            onSkip={skipAction}
-          />
-        )
+        return <FlipStep onNext={() => go("listen")} />
       case "listen":
         return (
           <ListenStep
             initialSaved={wordSaved}
-            onBack={back}
             onNext={() => go("plan")}
             onSaved={() => setWordSaved(true)}
-            onSkip={skipAction}
           />
         )
       case "plan":
@@ -219,9 +226,7 @@ export function OnboardingFlow({
           <PlanStep
             initialPlan={plan ?? DEFAULT_PLAN}
             isReplay={isReplay}
-            onBack={back}
             onDone={finishPlan}
-            onSkip={skipAction}
           />
         )
       case "stamp":
@@ -231,7 +236,6 @@ export function OnboardingFlow({
             nextLabel={
               isReplay ? t("common.done") : t("onboarding.flow.stamp.next")
             }
-            onBack={back}
             onGlyphChange={changeGlyph}
             onNext={() => {
               setStampedAt((at) => at ?? new Date().toISOString())
@@ -263,6 +267,13 @@ export function OnboardingFlow({
       <Animated.View className="flex-1" entering={entering} key={step}>
         {renderStep()}
       </Animated.View>
+      {topBar ? (
+        <OnboardingTopBar
+          onBack={back}
+          onSkip={topBar.canSkip ? skipAction : undefined}
+          progress={topBar.progress}
+        />
+      ) : null}
     </View>
   )
 }
