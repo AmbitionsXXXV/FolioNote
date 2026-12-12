@@ -111,25 +111,21 @@ export function registerImageRoutes(app: App) {
     const expectedToken = process.env.IMAGE_CAPTION_INTERNAL_TOKEN
     const providedToken = c.req.header("x-caption-internal-token")
 
-    if (
-      !(
-        expectedToken &&
-        providedToken &&
-        safeEqual(providedToken, expectedToken)
-      )
-    ) {
+    if (!(
+      expectedToken &&
+      providedToken &&
+      safeEqual(providedToken, expectedToken)
+    )) {
       return c.json({ error: "Unauthorized" }, 401)
     }
 
     const body = await c.req.json<InternalCaptionImageRequestBody>()
-    if (
-      !(
-        body.userId &&
-        body.userId.trim().length > 0 &&
-        body.attachmentId &&
-        body.attachmentId.trim().length > 0
-      )
-    ) {
+    if (!(
+      body.userId &&
+      body.userId.trim().length > 0 &&
+      body.attachmentId &&
+      body.attachmentId.trim().length > 0
+    )) {
       return c.json({ error: "Missing required fields" }, 400)
     }
 

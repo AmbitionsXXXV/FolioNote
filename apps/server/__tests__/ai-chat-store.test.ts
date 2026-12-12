@@ -211,12 +211,9 @@ describe("ai-chat-store", () => {
       expect(originalLastOpened).toBeInstanceOf(Date)
       expect(updatedLastOpened).toBeInstanceOf(Date)
 
-      if (
-        !(
-          originalLastOpened instanceof Date &&
-          updatedLastOpened instanceof Date
-        )
-      ) {
+      if (!(
+        originalLastOpened instanceof Date && updatedLastOpened instanceof Date
+      )) {
         throw new Error("Expected lastOpenedAt to be a Date")
       }
 

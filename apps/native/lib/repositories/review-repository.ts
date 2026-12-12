@@ -577,9 +577,9 @@ export class ReviewRepository {
     yesterday.setDate(yesterday.getDate() - 1)
     const yesterdayStr = yesterday.toISOString().split("T")[0] ?? ""
 
-    if (
-      !(sortedDates.includes(todayStr) || sortedDates.includes(yesterdayStr))
-    ) {
+    if (!(
+      sortedDates.includes(todayStr) || sortedDates.includes(yesterdayStr)
+    )) {
       return 0
     }
 
