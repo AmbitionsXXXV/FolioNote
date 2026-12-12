@@ -15,6 +15,7 @@ import { logger } from "hono/logger"
 import { prettyJSON } from "hono/pretty-json"
 import type { RequestIdVariables } from "hono/request-id"
 import { requestId } from "hono/request-id"
+import { routePath } from "hono/route"
 import { timeout } from "hono/timeout"
 
 import { env } from "./env"
@@ -94,7 +95,9 @@ app.use("*", async (c, next) => {
     const durationMs = performance.now() - startedAt
     // routePath collapses "/api/auth/sign-in/email" to "/api/auth/*" so the
     // series stays bounded; unmatched paths fall back to the literal path.
-    const key = `http.${c.req.method} ${c.req.routePath || path}`
+    // Hono 5 dropped c.req.routePath; -1 = the last matched route (the
+    // endpoint), not this middleware's own "*".
+    const key = `http.${c.req.method} ${routePath(c, -1) || path}`
     recordTiming(key, durationMs, c.res.status < 500)
     if (durationMs >= env.PERF_SLOW_MS) {
       log.warn(

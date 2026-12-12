@@ -12,7 +12,6 @@ overrides:
   # real ESM (.mjs) for those subpaths.
   es-toolkit: ^1.47.1
   vite@*: "catalog:"
-  vitest@*: 5.1.0
 
 # @heroui-pro/react's registry stub declares no peers (its postinstall swaps in
 # the licensed build), so pnpm resolved React for it from the hoisted copy —
@@ -22,14 +21,25 @@ overrides:
 packageExtensions:
   "@heroui-pro/react":
     peerDependencies:
-      "@heroui/react": ">=3.2.0"
-      "@heroui/styles": ">=3.2.0"
+      # 1.1.0 raised its minimums: @heroui/* >=3.2.9, react-aria ^3.54,
+      # react-aria-components ^1.23 (keep these four moving together).
+      "@heroui/react": ">=3.2.9"
+      "@heroui/styles": ">=3.2.9"
       react: ">=19.0.0"
-      react-aria-components: ">=1.18.0"
+      react-aria: ">=3.54.0"
+      react-aria-components: ">=1.23.0"
+      # 1.1.0's new Voice/Agent components import these directly.
+      "@react-aria/utils": ">=3.34.1"
+      react-stately: ">=3.51.0"
       react-dom: ">=19.0.0"
       # 1.0.x imports "tailwind-variants/config" (v4-only); without this it
       # resolves the hoisted tailwind-variants@3 and the web build fails.
       tailwind-variants: ">=4.0.2"
+    # The licensed build's own dependencies, which the registry stub omits.
+    dependencies:
+      "@internationalized/date": 3.12.4
+      "@internationalized/number": 3.6.10
+      "@react-stately/utils": 3.12.1
 
 allowBuilds:
   "@heroui-pro/react": true
@@ -45,47 +55,47 @@ allowBuilds:
   sharp: true
   supabase: true
 catalog:
-  "@ai-sdk/devtools": ^1.0.82
-  "@ai-sdk/provider": ^4.0.39
+  "@ai-sdk/devtools": ^1.0.98
+  "@ai-sdk/provider": ^4.0.40
   "@base-ui/react": ^1.9.0
-  "@better-auth/expo": ^1.7.27
-  "@hugeicons-pro/core-stroke-rounded": ^4.4.0
-  "@hugeicons/react": ^1.1.10
-  "@mastra/ai-sdk": ^1.12.0
-  "@mastra/core": ^1.85.0
-  "@mastra/memory": ^1.41.2
-  "@mastra/rag": ^2.8.1
-  "@orpc/client": ^1.16.4
-  "@orpc/openapi": ^1.16.4
-  "@orpc/server": ^1.16.4
-  "@orpc/tanstack-query": ^1.16.4
-  "@orpc/zod": ^1.16.4
-  "@tanstack/react-form": "^1.33.5"
-  "@tanstack/react-query": "^5.108.2"
+  "@better-auth/expo": ^1.7.30
+  "@hugeicons-pro/core-stroke-rounded": ^4.5.0
+  "@hugeicons/react": ^1.1.11
+  "@mastra/ai-sdk": ^1.12.3
+  "@mastra/core": ^1.89.0
+  "@mastra/memory": ^1.44.0
+  "@mastra/rag": ^2.8.3
+  "@orpc/client": ^1.17.3
+  "@orpc/openapi": ^1.17.3
+  "@orpc/server": ^1.17.3
+  "@orpc/tanstack-query": ^1.17.3
+  "@orpc/zod": ^1.17.3
+  "@tanstack/react-form": ^1.33.6
+  "@tanstack/react-query": ^5.108.7
   "@tanstack/react-table": "^9.3.1"
-  "@tiptap/core": ^3.35.0
-  "@tiptap/extension-collaboration": ^3.35.0
-  "@tiptap/extension-collaboration-caret": ^3.35.0
+  "@tiptap/core": ^3.35.2
+  "@tiptap/extension-collaboration": ^3.35.2
+  "@tiptap/extension-collaboration-caret": ^3.35.2
   "@tiptap/extension-highlight": ^3.35.0
-  "@tiptap/extension-image": ^3.35.0
-  "@tiptap/extension-table": ^3.35.0
-  "@tiptap/extension-table-cell": ^3.35.0
-  "@tiptap/extension-table-header": ^3.35.0
-  "@tiptap/extension-table-row": ^3.35.0
-  "@tiptap/extension-code-block": ^3.35.0
-  "@tiptap/extension-link": ^3.35.0
-  "@tiptap/extension-list": ^3.35.0
-  "@tiptap/extension-placeholder": ^3.35.0
-  "@tiptap/pm": ^3.35.0
-  "@tiptap/react": ^3.35.0
-  "@tiptap/starter-kit": ^3.35.0
-  "@tiptap/static-renderer": ^3.35.0
-  "@tiptap/suggestion": ^3.35.0
-  "@types/node": ^26.6.6
-  "@types/react": ^19.3.0
+  "@tiptap/extension-image": ^3.35.2
+  "@tiptap/extension-table": ^3.35.2
+  "@tiptap/extension-table-cell": ^3.35.2
+  "@tiptap/extension-table-header": ^3.35.2
+  "@tiptap/extension-table-row": ^3.35.2
+  "@tiptap/extension-code-block": ^3.35.2
+  "@tiptap/extension-link": ^3.35.2
+  "@tiptap/extension-list": ^3.35.2
+  "@tiptap/extension-placeholder": ^3.35.2
+  "@tiptap/pm": ^3.35.2
+  "@tiptap/react": ^3.35.2
+  "@tiptap/starter-kit": ^3.35.2
+  "@tiptap/static-renderer": ^3.35.2
+  "@tiptap/suggestion": ^3.35.2
+  "@types/node": ^26.6.12
+  "@types/react": ^19.3.3
   "@types/react-dom": ^19.3.0
-  ai: ^7.0.179
-  better-auth: ^1.7.27
+  ai: ^7.1.4
+  better-auth: ^1.7.30
   class-variance-authority: ^0.7.1
   clsx: ^2.1.1
   cmdk: ^1.1.1
@@ -94,25 +104,25 @@ catalog:
   drizzle-kit: ^0.31.11
   drizzle-orm: ^0.45.4
   htmlparser2: 12.0.0
-  undici: 8.13.1
-  hono: ^4.13.19
-  i18next: ^27.2.3
-  msw: ^3.0.7
+  undici: 8.14.1
+  hono: ^5.0.1
+  i18next: ^27.2.12
+  msw: ^3.0.10
   nanoid: ^6.0.2
   next-themes: ^0.4.6
   react: 19.3.1
   react-dom: 19.3.1
   react-i18next: ^18.0.3
-  recharts: ^3.11.0
-  shiki: ^4.6.0
-  tailwind-merge: ^3.7.1
+  recharts: ^3.11.3
+  shiki: ^4.6.1
+  tailwind-merge: ^3.7.3
   tailwindcss: ^4.3.5
   tokenlens: ^1.3.1
   tsx: ^4.23.15
   tw-animate-css: ^1.4.0
   typescript: 7.0.2
-  vite: npm:@voidzero-dev/vite-plus-core@8.3.8000
-  vite-plus: 1.7.0
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.2000
+  vite-plus: 1.10.0
   zod: ^4.6.7
 
 ignoredBuiltDependencies:
@@ -156,29 +166,29 @@ minimumReleaseAgeExclude:
   - better-call@1.3.6
   - turbo@2.9.17 || 2.11.9
   - ultracite@7.8.3 || 7.9.2 || 7.10.7
-  - "@heroui-pro/react@1.0.0-beta.6"
+  - "@heroui-pro/react@1.0.0-beta.6 || 1.1.0"
   - "@heroui/react@3.2.0"
   - "@heroui/styles@3.2.0"
   - "@ai-sdk/mcp@2.0.2 || 2.0.78"
   - "@mastra/schema-compat@1.3.1"
-  - "@expo/cli@57.0.2 || 58.1.10"
+  - "@expo/cli@57.0.2 || 58.1.10 || 58.1.25"
   - "@expo/fingerprint@0.20.1"
   - "@expo/inline-modules@0.1.1"
   - "@expo/local-build-cache-provider@57.0.1"
-  - "@expo/metro-config@57.0.2 || 58.0.14"
+  - "@expo/metro-config@57.0.2 || 58.0.14 || 58.0.27"
   - "@expo/metro-runtime@57.0.2"
   - "@expo/prebuild-config@57.0.2 || 58.0.14"
-  - "@expo/router-server@57.0.1 || 58.0.14"
-  - babel-preset-expo@57.0.1 || 58.0.17
+  - "@expo/router-server@57.0.1 || 58.0.14 || 58.0.27"
+  - babel-preset-expo@57.0.1 || 58.0.17 || 58.0.30
   - expo-asset@57.0.2 || 58.0.16
   - expo-constants@57.0.2
   - expo-linking@57.0.1
   - expo-modules-autolinking@57.0.2
   - expo-notifications@57.0.2 || 58.1.5
-  - expo-router@57.0.2 || 58.0.22
+  - expo-router@57.0.2 || 58.0.22 || 58.1.0
   - expo-splash-screen@57.0.1 || 58.0.10
   - expo-updates@57.0.4 || 58.0.17
-  - expo@57.0.0 || 58.0.13
+  - expo@57.0.0 || 58.0.13 || 58.1.3
   - "@voidzero-dev/vite-plus-core@1.0.0"
   - "@voidzero-dev/vite-plus-darwin-arm64@1.0.0"
   - "@voidzero-dev/vite-plus-darwin-x64@1.0.0"
@@ -193,7 +203,7 @@ minimumReleaseAgeExclude:
   - expo-application@58.1.2
   - expo-glass-effect@58.0.4
   - expo-haptics@58.0.7
-  - expo-modules-core@58.0.21
+  - expo-modules-core@58.0.21 || 58.2.2
   - expo-modules-jsi@58.0.14
   - expo-sharing@58.0.19
   - "@tanstack/hotkeys@0.15.1"
@@ -232,11 +242,10 @@ minimumReleaseAgeExclude:
   - undici@8.13.1
   - i18next@27.2.3
   - heroui-native-pro@1.0.0
+  - "@expo/metro-file-map@58.0.10"
+  - expo-file-system@58.0.18
+  - expo-camera@58.0.15
+  - expo-sqlite@58.0.19
 
 onlyBuiltDependencies:
   - supabase
-peerDependencyRules:
-  allowAny:
-    - vite
-  allowedVersions:
-    vite: "*"
