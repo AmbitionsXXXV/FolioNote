@@ -24,6 +24,9 @@
   --radius-3xl: 20px;
   --radius-4xl: 24px;
 
+  /* Field radius from the design system */
+  --field-radius: 0.5rem;
+
   /* Opacity */
   --opacity-disabled: 0.5;
 }
@@ -38,126 +41,127 @@
 @layer theme {
   :root {
     @variant light {
-      /* FolioNote — Obsidian & Warm Amber (light), synced from packages/ui */
-      --background: oklch(0.968 0.005 70);
-      --foreground: oklch(0.265 0.008 62);
+      /* BEGIN HeroUI Pro design system "FolioNote" (21f9302b) — light.
+         Synced from get_design_system_export (native-css); mirrors
+         packages/ui/src/styles/index.css. */
+      --background: oklch(100% 0.0001 263.28);
+      --foreground: oklch(23.66% 0.0103 80.6);
 
-      /* Surface: non-overlay components (cards, accordions, disclosure groups).
-         Every neutral sits on the accent's hue (70) with a whisper of chroma so
-         cards never mix warm beige with HeroUI's cool zinc defaults. */
-      --surface: oklch(0.995 0.0015 70);
+      --surface: oklch(100% 0.0001 263.28);
       --surface-foreground: var(--foreground);
-      --surface-secondary: oklch(0.978 0.004 70);
+      --surface-secondary: oklch(96.23% 0.0102 81.79);
       --surface-secondary-foreground: var(--foreground);
-      --surface-tertiary: oklch(0.962 0.005 70);
+      --surface-tertiary: oklch(93.6% 0.0148 80.7);
       --surface-tertiary-foreground: var(--foreground);
 
-      /* Overlay: floating components (dialogs, popovers, modals, menus) */
-      --overlay: oklch(0.995 0.0015 70);
+      --overlay: oklch(100% 0.0001 263.28);
       --overlay-foreground: var(--foreground);
 
-      /* Muted = web muted-foreground (muted text / placeholders) */
-      --muted: oklch(0.485 0.015 64);
+      --muted: oklch(48.37% 0.0151 63.63);
 
-      /* Default = web secondary. Keep light-mode fills light (L >= 0.94). */
-      --default: oklch(0.952 0.006 70);
-      --default-foreground: oklch(0.3 0.01 64);
+      --default: oklch(95.33% 0.0102 81.79);
+      --default-foreground: oklch(23.66% 0.0103 80.6);
 
-      /* Accent = web primary (amber = selected tab icon #AF7131, near-white ink) */
-      --accent: oklch(0.603 0.111 64);
-      --accent-foreground: oklch(0.993 0.004 75);
+      /* Brand accent — terracotta #B5532F, white ink */
+      --accent: oklch(55.94% 0.1369 39.97);
+      --accent-foreground: oklch(100% 0.0001 263.28);
 
-      /* Form Field Defaults - Colors */
-      --field-background: oklch(0.995 0.0015 70);
-      --field-foreground: var(--foreground);
+      --field-background: oklch(100% 0.0001 263.28);
+      --field-foreground: oklch(23.66% 0.0103 80.6);
       --field-placeholder: var(--muted);
-      --field-border: oklch(0.905 0.008 70);
+      --field-border: oklch(89.06% 0.0138 78.23);
 
-      /* Status Colors */
-      --success: oklch(0.7329 0.1935 150.81);
-      --success-foreground: var(--eclipse);
-
-      --warning: oklch(0.7819 0.1585 72.33);
-      --warning-foreground: var(--eclipse);
-
-      /* Danger = web destructive */
-      --danger: oklch(0.585 0.182 27);
+      --success: oklch(58.01% 0.0965 123.62);
+      --success-foreground: var(--snow);
+      --warning: oklch(66.61% 0.122 41.03);
+      --warning-foreground: var(--snow);
+      --danger: oklch(54.42% 0.1809 1.96);
       --danger-foreground: oklch(0.99 0.005 90);
+
+      --segment: oklch(100% 0.0001 263.28);
+      --segment-foreground: var(--foreground);
+
+      --border: oklch(91.45% 0.012 79.76);
+      --separator: oklch(92.97% 0.0119 79.76);
+      --focus: oklch(55.94% 0.1369 39.97);
+      --link: oklch(55.94% 0.1369 39.97);
+
+      --surface-shadow: none;
+      --field-shadow: 0 0 0 0 transparent;
+      /* END HeroUI Pro design system "FolioNote" — light */
+
+      /* App aliases: `divider` utilities predate HeroUI's --separator */
+      --divider: var(--separator);
 
       /* Check-in stamps (印章), synced from packages/ui */
       --stamp: oklch(0.53 0.165 33);
       --stamp-foreground: oklch(0.96 0.008 75);
       --freeze: oklch(0.47 0.08 258);
-
-      /* Component Colors */
-      --segment: oklch(0.995 0.0015 70);
-      --segment-foreground: var(--foreground);
-
-      /* Misc Colors */
-      --border: oklch(0.905 0.008 70);
-      --divider: oklch(0.905 0.008 70);
-      --link: oklch(0.685 0.132 69);
     }
 
     @variant dark {
-      /* FolioNote — Obsidian & Warm Amber (dark), synced from packages/ui */
-      --background: oklch(0.165 0.004 70);
-      --foreground: oklch(0.925 0.013 82);
+      /* BEGIN HeroUI Pro design system "FolioNote" (21f9302b) — dark */
+      --background: oklch(16.45% 0.0027 67.56);
+      --foreground: oklch(96.23% 0.0102 81.79);
 
-      /* Surface: non-overlay components (cards, accordions, disclosure groups) */
-      --surface: oklch(0.215 0.005 70);
+      --surface: oklch(21.02% 0.0066 78.16);
       --surface-foreground: var(--foreground);
-      --surface-secondary: oklch(0.245 0.006 70);
+      --surface-secondary: oklch(24.54% 0.0087 75.18);
       --surface-secondary-foreground: var(--foreground);
-      --surface-tertiary: oklch(0.275 0.006 70);
+      --surface-tertiary: oklch(27.83% 0.01 80.64);
       --surface-tertiary-foreground: var(--foreground);
 
-      /* Overlay: floating components — slightly lighter than surface for contrast */
-      --overlay: oklch(0.25 0.006 70);
+      --overlay: oklch(21.02% 0.0066 78.16);
       --overlay-foreground: var(--foreground);
 
-      /* Muted = web muted-foreground (muted text / placeholders) */
-      --muted: oklch(0.715 0.015 74);
+      --muted: oklch(73.28% 0.0146 67.53);
 
-      /* Default = web secondary */
-      --default: oklch(0.29 0.007 70);
-      --default-foreground: oklch(0.9 0.012 82);
+      --default: oklch(27.45% 0.0085 75.22);
+      --default-foreground: oklch(96.23% 0.0102 81.79);
 
-      /* Accent = web primary (brighter amber that glows on dark) */
-      --accent: oklch(0.778 0.136 72);
-      --accent-foreground: oklch(0.2 0.012 60);
+      --accent: oklch(61.52% 0.1378 40.82);
+      --accent-foreground: oklch(100% 0.0001 263.28);
 
-      /* Form Field Defaults - Colors */
-      --field-background: var(--default);
-      --field-foreground: var(--foreground);
+      --field-background: oklch(21.02% 0.0066 78.16);
+      --field-foreground: oklch(96.23% 0.0102 81.79);
       --field-placeholder: var(--muted);
-      --field-border: oklch(0.31 0.008 70);
+      --field-border: oklch(31.53% 0.0119 78.13);
 
-      /* Status Colors */
-      --success: oklch(0.7329 0.1935 150.81);
-      --success-foreground: var(--eclipse);
-
-      --warning: oklch(0.8203 0.1388 76.34);
-      --warning-foreground: var(--eclipse);
-
-      /* Danger = web destructive */
-      --danger: oklch(0.62 0.19 26);
+      --success: oklch(58.01% 0.0965 123.62);
+      --success-foreground: var(--snow);
+      --warning: oklch(66.61% 0.122 41.03);
+      --warning-foreground: var(--snow);
+      --danger: oklch(54.42% 0.1809 1.96);
       --danger-foreground: oklch(0.96 0.006 90);
+
+      --segment: oklch(39.64% 0.008 39.97);
+      --segment-foreground: var(--foreground);
+
+      --border: oklch(29.16% 0.0106 73.48);
+      --separator: oklch(26.98% 0.0116 84.58);
+      --focus: oklch(61.52% 0.1378 40.82);
+      --link: oklch(69.2% 0.1183 42.4);
+
+      --surface-shadow: 0 0 0 0 transparent inset;
+      --field-shadow: 0 0 0 0 transparent inset;
+      /* END HeroUI Pro design system "FolioNote" — dark */
+
+      --divider: var(--separator);
 
       --stamp: oklch(0.66 0.16 33);
       --stamp-foreground: oklch(0.22 0.02 40);
       --freeze: oklch(0.72 0.08 258);
-
-      /* Component Colors */
-      --segment: oklch(0.29 0.007 70);
-      --segment-foreground: var(--foreground);
-
-      /* Misc Colors */
-      --border: oklch(0.31 0.008 70);
-      --divider: oklch(0.31 0.008 70);
-      --link: oklch(0.778 0.136 72);
     }
   }
+}
+
+/* Chart palette from the design system */
+@theme inline static {
+  --color-chart-1: oklch(55.94% 0.1369 39.97);
+  --color-chart-2: oklch(66.61% 0.1201 66.69);
+  --color-chart-3: oklch(59.37% 0.0639 155.46);
+  --color-chart-4: oklch(51.85% 0.0672 256.43);
+  --color-chart-5: oklch(55.81% 0.0466 54.75);
 }
 
 /* Buttons are capsules on iOS 26; with --radius-3xl pinned to 20px the

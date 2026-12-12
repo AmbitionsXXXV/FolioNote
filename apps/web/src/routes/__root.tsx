@@ -12,6 +12,7 @@ import { lazy, Suspense, useState } from "react"
 import { I18nextProvider, useTranslation } from "react-i18next"
 
 import { CommandPalette } from "@/components/command-palette"
+import { GlassThemeSync } from "@/components/glass-theme-sync"
 import { RouterPendingIndicator } from "@/components/router-pending-indicator"
 import { CommandPaletteProvider } from "@/contexts/command-palette-context"
 import { getLanguage } from "@/functions/get-language"
@@ -156,6 +157,7 @@ function AppDocument() {
             disableTransitionOnChange
             enableSystem
           >
+            <GlassThemeSync />
             <RouterPendingIndicator />
             <CommandPaletteProvider>
               <Outlet />

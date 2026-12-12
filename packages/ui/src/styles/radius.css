@@ -3,7 +3,7 @@
    ---------------------------------------------------------------------------
    HeroUI rounds controls with its 2xl/3xl steps and every surface with
    min(32px, --radius-3xl). CDS assigns radius by role instead:
-     buttons 8 (LG 12) · inputs 8 · menu items 6 · chips 4 ·
+     buttons 8 (LG 12) · inputs 8 · menu items 6 · tags 4 · chips pill ·
      cards / popovers / code 12 · dialogs 16 · segmented tracks, switches,
      avatars: pill.
 
@@ -31,10 +31,14 @@
     border-radius: var(--radius-md);
   }
 
-  .chip,
   .tag,
   .tag--lg {
     border-radius: var(--radius-sm);
+  }
+
+  /* Chips are pills per the HeroUI Pro design system "FolioNote" */
+  .chip {
+    border-radius: 9999px;
   }
 
   /* Segmented control: pill track, pill thumb */
