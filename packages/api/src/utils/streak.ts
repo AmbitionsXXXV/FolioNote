@@ -12,7 +12,8 @@ export const ACTIVITY_KINDS = [
   "entry_create",
   "article_read",
   "exam_complete",
-  "onboarding_stamp"
+  "onboarding_stamp",
+  "listen_complete"
 ] as const
 
 export type ActivityKind = (typeof ACTIVITY_KINDS)[number]
@@ -31,7 +32,9 @@ export const ACTIVITY_POINTS: Record<ActivityKind, number> = {
   article_read: 5,
   exam_complete: 10,
   /** Day one stamped in the iPhone onboarding; recorded once per user. */
-  onboarding_stamp: 1
+  onboarding_stamp: 1,
+  // Finishing a video is roughly an article's worth of reading practice.
+  listen_complete: 5
 }
 
 export const DEFAULT_DAILY_GOAL = 20
