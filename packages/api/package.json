@@ -27,11 +27,11 @@
     "@folionote/utils": "workspace:*",
     "@orpc/server": "catalog:",
     "@tiptap/core": "catalog:",
-    "@upstash/redis": "^1.41.0",
+    "@upstash/redis": "^1.41.1",
     "bcryptjs": "^3.0.3",
     "drizzle-orm": "catalog:",
     "hono": "catalog:",
-    "marked": "^18.2.1",
+    "marked": "^18.4.1",
     "nanoid": "catalog:",
     "zod": "catalog:"
   },

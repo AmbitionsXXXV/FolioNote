@@ -17,8 +17,8 @@
   },
   "dependencies": {
     "@base-ui/react": "catalog:",
-    "@heroui-pro/react": "1.0.1",
-    "@heroui/styles": "^3.2.8",
+    "@heroui-pro/react": "1.1.0",
+    "@heroui/styles": "^3.2.9",
     "@hugeicons-pro/core-stroke-rounded": "catalog:",
     "@hugeicons/react": "catalog:",
     "class-variance-authority": "catalog:",

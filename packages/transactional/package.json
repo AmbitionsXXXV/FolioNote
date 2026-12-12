@@ -23,7 +23,7 @@
   "devDependencies": {
     "@folionote/config": "workspace:*",
     "@types/react": "catalog:",
-    "react-email": "^6.11.16",
+    "react-email": "^6.11.20",
     "typescript": "catalog:"
   }
 }

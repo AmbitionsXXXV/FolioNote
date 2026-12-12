@@ -126,12 +126,9 @@ async function rehostImage(
       .split(";")[0]
       ?.trim()
     const bytes = new Uint8Array(await response.arrayBuffer())
-    if (
-      !(
-        contentType &&
-        validateAttachmentFile(contentType, bytes.byteLength).valid
-      )
-    ) {
+    if (!(
+      contentType && validateAttachmentFile(contentType, bytes.byteLength).valid
+    )) {
       return null
     }
     const uploaded = await uploadAttachment({
