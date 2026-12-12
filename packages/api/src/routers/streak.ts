@@ -14,6 +14,7 @@ import { protectedProcedure } from "../index"
 import {
   loadStreakSettings,
   recentDates,
+  recordLearningActivity,
   resolveSnapshot,
   resolveTimeZone
 } from "../utils/learning-activity"
@@ -29,6 +30,7 @@ import {
 } from "../utils/streak"
 import { TimeZoneSchema } from "../utils/time-zone-schema"
 
+const ONE_DAY_MS = 24 * 60 * 60 * 1000
 const LocalDateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
 const MonthSchema = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/)
 const WEEK_DAYS = 7
@@ -320,6 +322,30 @@ const updateSettings = protectedProcedure
   })
 
 /**
+ * streak.stampOnboarding - The day-one stamp from the iPhone onboarding
+ * counts as that day's check-in, on the reader's own study day. The
+ * activity id is fixed per user, so it can only ever count once.
+ */
+const stampOnboarding = protectedProcedure
+  .input(z.object({ stampedAt: z.coerce.date(), timeZone: TimeZoneSchema }))
+  .handler(async ({ context, input }) => {
+    const userId = context.session.user.id
+    // Never in the future, and never more than a day back.
+    const now = Date.now()
+    const stampedAt = new Date(
+      Math.min(now, Math.max(input.stampedAt.getTime(), now - ONE_DAY_MS))
+    )
+    const progress = await recordLearningActivity(db, {
+      id: `onboarding-stamp-${userId}`,
+      userId,
+      kind: "onboarding_stamp",
+      occurredAt: stampedAt,
+      timeZone: input.timeZone
+    })
+    return { recorded: progress !== null }
+  })
+
+/**
  * streak.getMilestones - Streak milestones reached so far, newest first.
  */
 const getMilestones = protectedProcedure.handler(async ({ context }) => {
@@ -337,5 +363,6 @@ export const streakRouter = {
   getDay,
   saveDayNote,
   updateSettings,
+  stampOnboarding,
   getMilestones
 }

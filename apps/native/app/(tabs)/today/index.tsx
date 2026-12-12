@@ -2,11 +2,15 @@ import { getTzOffset } from "@folionote/utils"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { router } from "expo-router"
 import { useThemeColor } from "heroui-native"
+import { useState } from "react"
 import { useTranslation } from "react-i18next"
 import { ActivityIndicator } from "react-native"
 
 import { Container } from "@/components/container"
-import { StreakCheckInCard } from "@/components/streak-check-in-card"
+import {
+  StreakCheckInCard,
+  useTodayStreak
+} from "@/components/streak-check-in-card"
 import { TodayContent } from "@/components/today-content"
 import {
   LocalModeBanner,
@@ -37,8 +41,7 @@ export default function TodayScreen() {
   const {
     data: todayStats,
     isLoading: isLoadingTodayStats,
-    refetch: refetchTodayStats,
-    isRefetching: isRefetchingTodayStats
+    refetch: refetchTodayStats
   } = useQuery({
     queryKey: ["review", "todayStats"],
     queryFn: () => dataService?.review.getTodayStats(getTzOffset()),
@@ -48,24 +51,38 @@ export default function TodayScreen() {
   const {
     data: dueStats,
     isLoading: isLoadingDueStats,
-    refetch: refetchDueStats,
-    isRefetching: isRefetchingDueStats
+    refetch: refetchDueStats
   } = useQuery({
     queryKey: ["review", "dueStats"],
     queryFn: () => dataService?.review.getDueStats(getTzOffset()),
     enabled: !!dataService
   })
 
+  const { data: streakData, isLoading: isLoadingStreak } =
+    useTodayStreak(isSignedIn)
+  const isStreakPending = isSignedIn && !streakData && isLoadingStreak
+
   const { data: recentData, isLoading: isLoadingRecent } = useQuery({
     ...orpc.entries.list.queryOptions({ input: { filter: "all", limit: 8 } }),
     enabled: isSignedIn
   })
 
-  const handleRefresh = () => {
-    refetchTodayStats()
-    refetchDueStats()
-    queryClient.invalidateQueries({ queryKey: orpc.streak.key() })
-    queryClient.invalidateQueries({ queryKey: orpc.entries.list.key() })
+  // Only a pull shows the spinner. Background refetches (such as the one
+  // after sign-up) would otherwise open the refresh control and push the
+  // page down under the large title.
+  const [isPullRefreshing, setIsPullRefreshing] = useState(false)
+  const handleRefresh = async () => {
+    setIsPullRefreshing(true)
+    try {
+      await Promise.all([
+        refetchTodayStats(),
+        refetchDueStats(),
+        queryClient.invalidateQueries({ queryKey: orpc.streak.key() }),
+        queryClient.invalidateQueries({ queryKey: orpc.entries.list.key() })
+      ])
+    } finally {
+      setIsPullRefreshing(false)
+    }
   }
 
   const handleSignIn = async () => {
@@ -84,7 +101,6 @@ export default function TodayScreen() {
     )
   }
 
-  const isRefetching = isRefetchingTodayStats || isRefetchingDueStats
   const recentEntries =
     recentData?.items?.filter((e) => !e.isInbox).slice(0, RECENT_ROWS) ?? []
   const totalDue = (dueStats?.overdue ?? 0) + (dueStats?.dueToday ?? 0)
@@ -116,9 +132,14 @@ export default function TodayScreen() {
             <StreakCheckInCard enabled={isSignedIn} />
           </>
         }
-        isRefetching={isRefetching}
+        isHeaderPending={isStreakPending}
+        isRefetching={isPullRefreshing}
         newCount={dueStats?.newCount ?? 0}
-        onRefresh={handleRefresh}
+        onRefresh={() => {
+          handleRefresh().catch((error: unknown) => {
+            console.warn("[Today] Refresh failed:", error)
+          })
+        }}
         onStartReview={() => router.navigate("/review")}
         // The check-in card shows the streak when signed in; the eyebrow
         // carries it as the offline / local-mode fallback.

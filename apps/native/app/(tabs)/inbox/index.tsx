@@ -192,11 +192,22 @@ export default function InboxScreen() {
   }
 
   // Fetch inbox entries using DataService
-  const { data, isLoading, isRefetching, refetch } = useQuery({
+  const { data, isLoading, refetch } = useQuery({
     queryKey: ["entries", "list", "inbox"],
     queryFn: () => dataService?.entries.list({ filter: "inbox", limit: 50 }),
     enabled: !!dataService
   })
+  // Only a pull shows the spinner. Background refetches (sync, sign-up)
+  // flipping `refreshing` on iOS left it stuck at the top.
+  const [isPullRefreshing, setIsPullRefreshing] = useState(false)
+  const pullToRefresh = async () => {
+    setIsPullRefreshing(true)
+    try {
+      await refetch()
+    } finally {
+      setIsPullRefreshing(false)
+    }
+  }
 
   // Create entry mutation using DataService
   const createEntryMutation = useMutation({
@@ -248,9 +259,11 @@ export default function InboxScreen() {
         refreshControl={
           <RefreshControl
             onRefresh={() => {
-              refetch()
+              pullToRefresh().catch((error: unknown) => {
+                console.warn("[Inbox] Refresh failed:", error)
+              })
             }}
-            refreshing={isRefetching}
+            refreshing={isPullRefreshing}
             tintColor={accentColor}
           />
         }
