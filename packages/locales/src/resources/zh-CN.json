@@ -273,6 +273,7 @@
     "signingIn": "登录中...",
     "creatingAccount": "创建账号中...",
     "continueWithGoogle": "使用 Google 继续",
+    "continueWithChatGPT": "使用 ChatGPT 继续",
     "orContinueWith": "或继续使用",
     "secureLogin": "由 Better Auth 提供安全登录",
     "passwordRequirements": "至少需要 10 个字符",

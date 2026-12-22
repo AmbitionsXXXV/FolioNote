@@ -24,6 +24,7 @@ import { toast } from "sonner"
 import z from "zod"
 
 import { BrandLockup } from "@/components/brand-lockup"
+import { ChatGPTAuthButton } from "@/components/chatgpt-auth-button"
 import { useSocialAuth } from "@/hooks/use-social-auth"
 import { authClient } from "@/lib/auth-client"
 import { prettifyFormErrors } from "@/lib/form-error"
@@ -301,6 +302,12 @@ export default function SignInForm() {
                 )}
                 <span>{t("auth.continueWithGoogle")}</span>
               </Button>
+
+              <ChatGPTAuthButton
+                callbackURL={redirectTo || `${webUrl}/activity`}
+                errorCallbackURL={`${webUrl}/login`}
+                errorMessageKey="auth.signInFailed"
+              />
             </FieldGroup>
           </form>
 

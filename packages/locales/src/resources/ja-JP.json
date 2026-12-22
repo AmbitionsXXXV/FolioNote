@@ -79,6 +79,7 @@
     "signingIn": "サインイン中...",
     "creatingAccount": "アカウント作成中...",
     "continueWithGoogle": "Google で続ける",
+    "continueWithChatGPT": "ChatGPT で続ける",
     "orContinueWith": "または続ける",
     "secureLogin": "Better Auth による安全なログイン",
     "passwordRequirements": "10 文字以上である必要があります",

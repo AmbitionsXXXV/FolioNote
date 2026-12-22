@@ -13,8 +13,11 @@ import {
 import { ResetPasswordEmail } from "@folionote/transactional"
 import { betterAuth } from "better-auth"
 import { drizzleAdapter } from "better-auth/adapters/drizzle"
+import { genericOAuth } from "better-auth/plugins/generic-oauth"
 import "dotenv/config"
 import { Resend } from "resend"
+
+import { createChatGPTProvider } from "./chatgpt-provider"
 
 // Initialize Resend client
 const resend = process.env.RESEND_API_KEY
@@ -85,6 +88,10 @@ const githubCredentials = readSocialCredentials(
 const googleCredentials = readSocialCredentials(
   process.env.GOOGLE_CLIENT_ID,
   process.env.GOOGLE_CLIENT_SECRET
+)
+const chatgptCredentials = readSocialCredentials(
+  process.env.CHATGPT_CLIENT_ID,
+  process.env.CHATGPT_CLIENT_SECRET
 )
 
 const socialProviders = {
@@ -292,5 +299,10 @@ export const auth = betterAuth({
       // partitioned: true,
     }
   },
-  plugins: [expo()]
+  plugins: [
+    expo(),
+    ...(chatgptCredentials
+      ? [genericOAuth({ config: [createChatGPTProvider(chatgptCredentials)] })]
+      : [])
+  ]
 })

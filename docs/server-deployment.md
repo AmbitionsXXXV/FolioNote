@@ -112,6 +112,10 @@ DATABASE_URL=your_database_url
 BETTER_AUTH_SECRET=your_auth_secret
 BETTER_AUTH_URL=https://your-domain.com
 
+# Sign in with ChatGPT（可选，回调地址 ${BETTER_AUTH_URL}/api/auth/callback/chatgpt）
+CHATGPT_CLIENT_ID=
+CHATGPT_CLIENT_SECRET=
+
 # CORS
 CORS_ORIGIN=https://your-frontend-domain.com
 

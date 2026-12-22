@@ -79,6 +79,7 @@
     "signingIn": "Signing in...",
     "creatingAccount": "Creating account...",
     "continueWithGoogle": "Continue with Google",
+    "continueWithChatGPT": "Continue with ChatGPT",
     "orContinueWith": "or continue with",
     "secureLogin": "Secure login powered by Better Auth",
     "passwordRequirements": "Must be at least 10 characters long",

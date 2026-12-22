@@ -4,7 +4,7 @@ import { toast } from "sonner"
 
 import { authClient } from "@/lib/auth-client"
 
-type SocialProvider = "google" | "github" | "apple"
+type SocialProvider = "google" | "github" | "apple" | "chatgpt"
 
 interface UseSocialAuthOptions {
   /**
