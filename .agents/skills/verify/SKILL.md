@@ -45,6 +45,10 @@ The projects are `web`, `server`, `native`, and `packages`. After a failure, re-
 
 The `server` project leaves out `apps/server/__tests__/integration`, so CI doesn't run those tests either. Say so when a change touches CORS or the RPC handler.
 
+### Text keys
+
+`vp run check-keys` compares the keys in the three languages. It already fails on `main`: it doesn't understand plural suffixes, so it reports `japanese.listen.source.cueCount`, `review.itemsUnit`, `streak.days`, `streak.freezes`, and `streak.longest` for Japanese and Chinese. Look for keys beyond those five.
+
 ### Lint, format, and types
 
 ```bash
@@ -59,6 +63,8 @@ Neither CI nor Vercel builds the web app on a `claude/**` branch. On the Mac, ru
 ```bash
 NITRO_PRESET=vercel pnpm -C apps/web run build
 ```
+
+It takes a few minutes and prints hundreds of `"use client"` warnings. Go by the exit code.
 
 The web build replaces `@folionote/db` with `packages/db/src/index.lazy.ts`. A table or relation exported from `packages/db/src/index.ts` but not from there fails with `MISSING_EXPORT`, and type checking doesn't catch it.
 
