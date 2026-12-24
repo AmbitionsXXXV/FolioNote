@@ -88,6 +88,33 @@ vp run test:api             # API package tests only
 vp run test:db              # Database package tests only
 ```
 
+## Building, Running, and Verifying Changes
+
+Check your own change before handing it over. The [`verify` skill](.agents/skills/verify/SKILL.md) has the step-by-step version, by type of change.
+
+### What can run where
+
+| Check | Cloud session | User's Mac | GitHub CI | Vercel |
+| --- | --- | --- | --- | --- |
+| `vp install` | No | Yes | Yes | Yes |
+| Lint, format, type check | No | Yes | Yes | No |
+| Server tests | No | Yes | Yes | No |
+| Web, native, and package tests | No | Yes | **No** | No |
+| Server build | No | Yes | Yes | No |
+| Web build | No | Yes | **No** | Not on `claude/**` |
+| iPhone screens | No | Simulator | No | No |
+
+- **Cloud sessions can't install dependencies.** `@hugeicons-pro/*` comes from a licensed registry (`npm.collectui.pro`) that needs a token and network access they don't have. Don't fake the registry or drop the package to get past it.
+- **CI doesn't start for every pull request.** `.github/workflows/ci.yml` only watches `apps/server`, `apps/native`, `packages`, `pnpm-lock.yaml`, and itself. For a change to only `apps/web` or docs, start it by hand on the branch (the command is in the `verify` skill). No checks listed means nothing ran, not that everything passed.
+- **Vercel doesn't build `claude/**` or `dependabot/**` branches** (`apps/web/vercel.json`), so a web build error first shows up on `main`. Build the web app on the Mac before merging anything that affects it.
+
+### Which tests to run
+
+- After a change, run only the tests related to it: `vp test related --run <changed source files>`, or `vp test --project <web|server|native|packages> <filter>`.
+- Leave the full server suite to CI before merging. CI doesn't run web, native, or package tests, so run the related ones on the Mac.
+- Run the full suite (`vp test`) yourself for bugs that are hard to track down and for migrations that change data.
+- Say what you ran, where, and what you could not check.
+
 ### Database Management
 
 ```bash

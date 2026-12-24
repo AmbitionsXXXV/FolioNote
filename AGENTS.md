@@ -326,6 +326,7 @@ vp run dev:web
 - Git hooks are managed by Vite+ (`vp config`, run via the `prepare` script) and live in `.vite-hooks/` with `core.hooksPath=.vite-hooks/_`. To skip hook setup in Cloud VMs/CI, set `VITE_GIT_HOOKS=0`.
 - One pre-existing test failure exists in `apps/web/__tests__/message-list.test.tsx` (expects "Tool Calls" text that doesn't render). This is not environment-related.
 - Standard commands are documented in `CLAUDE.md` (lint, test, build, type-check).
+- Before handing over a change, follow "Building, Running, and Verifying Changes" in `CLAUDE.md` and the `verify` skill (`.agents/skills/verify/SKILL.md`).
 
 ## Learned Preferences
 
