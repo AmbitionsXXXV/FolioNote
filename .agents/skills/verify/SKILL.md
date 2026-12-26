@@ -45,10 +45,6 @@ The projects are `web`, `server`, `native`, and `packages`. After a failure, re-
 
 The `server` project leaves out `apps/server/__tests__/integration`, so CI doesn't run those tests either. Say so when a change touches CORS or the RPC handler.
 
-### Text keys
-
-`vp run check-keys` compares the keys in the three languages. It already fails on `main`: it doesn't understand plural suffixes, so it reports `japanese.listen.source.cueCount`, `review.itemsUnit`, `streak.days`, `streak.freezes`, and `streak.longest` for Japanese and Chinese. Look for keys beyond those five.
-
 ### Lint, format, and types
 
 ```bash
