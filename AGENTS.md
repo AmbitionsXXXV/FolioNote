@@ -277,6 +277,7 @@ Concise rules for building accessible, fast, delightful UIs Use MUST/SHOULD/NEVE
 
 ## Design
 
+- MUST: Follow [DESIGN.md](DESIGN.md) for all UI work, starting from the first mockup.
 - SHOULD: Layered shadows (ambient + direct)
 - SHOULD: Crisp edges via semi-transparent borders + shadows
 - SHOULD: Nested radii: child ≤ parent; concentric
