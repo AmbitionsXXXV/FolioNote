@@ -65,6 +65,9 @@ export function getServerUrl(): string {
     return (import.meta.env.VITE_SERVER_URL as string) || DEFAULT_CONFIG.remote
   }
 
+  if (import.meta.env.VITE_SERVER_URL_OVERRIDE) {
+    return import.meta.env.VITE_SERVER_URL_OVERRIDE as string
+  }
   // In development, use stored environment preference
   const environment = getStoredApiEnvironment()
   return DEFAULT_CONFIG[environment]
