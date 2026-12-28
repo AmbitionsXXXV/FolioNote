@@ -5,6 +5,9 @@
  *
  * This script dynamically loads all locale files from the resources directory
  * and validates that all locales have consistent keys with the default locale (en-US).
+ *
+ * Plural forms (`days_one`, `days_other`) count as one key, because languages need
+ * different forms. i18next falls back to the plain key (`days`), so that counts too.
  */
 
 import { readdirSync } from "node:fs"
@@ -14,6 +17,7 @@ import { fileURLToPath } from "node:url"
 const __dirname = import.meta.dirname
 const resourcesDir = resolve(__dirname, "../src/resources")
 const DEFAULT_LOCALE = "en-US"
+const PLURAL_SUFFIX_RE = /_(?:zero|one|two|few|many|other)$/u
 
 interface JsonObject {
   [key: string]: string | JsonObject
@@ -38,6 +42,30 @@ function getAllKeys(obj: JsonObject, prefix = ""): string[] {
   }
 
   return keys.toSorted()
+}
+
+/** Returns `days` for `days_one` when `days_other` exists; other keys are unchanged. */
+function getBaseKey(key: string, keys: Set<string>): string {
+  const base = key.replace(PLURAL_SUFFIX_RE, "")
+  return keys.has(`${base}_other`) ? base : key
+}
+
+function getBaseKeys(keys: string[]): string[] {
+  const keySet = new Set(keys)
+  return [...new Set(keys.map((key) => getBaseKey(key, keySet)))]
+}
+
+/** Plural forms the locale's language needs but the file lacks, with no plain key to fall back to. */
+function findMissingPluralForms({ name, keys }: LocaleData): string[] {
+  const keySet = new Set(keys)
+  const { pluralCategories } = new Intl.PluralRules(name).resolvedOptions()
+
+  return getBaseKeys(keys)
+    .filter((base) => keySet.has(`${base}_other`) && !keySet.has(base))
+    .flatMap((base) =>
+      pluralCategories.map((category) => `${base}_${category}`)
+    )
+    .filter((key) => !keySet.has(key))
 }
 
 function findDifferences(
@@ -104,7 +132,11 @@ function validateLocale(
   locale: LocaleData,
   defaultLocale: LocaleData
 ): boolean {
-  const { missing, extra } = findDifferences(defaultLocale.keys, locale.keys)
+  const { missing, extra } = findDifferences(
+    getBaseKeys(defaultLocale.keys),
+    getBaseKeys(locale.keys)
+  )
+  missing.push(...findMissingPluralForms(locale))
   let hasErrors = false
 
   if (missing.length > 0) {
@@ -138,9 +170,6 @@ async function main() {
 
   let hasErrors = false
   for (const locale of locales) {
-    if (locale.name === defaultLocale.name) {
-      continue
-    }
     if (validateLocale(locale, defaultLocale)) {
       hasErrors = true
     }
