@@ -485,9 +485,11 @@ interface ChatConversationContentProps {
   sessionContextUsage: ReturnType<typeof useSessionContextUsage>
   isCompacting: boolean
   isLoadingMessages: boolean
+  hasLoadFailed: boolean
   showWaiting: boolean
   thinkingEnabled: boolean
   handleCompactNow: () => void
+  handleRetryLoad: () => void
   handleOpenWebSearchPanel: WebSearchPanelOpenHandler
   addToolApprovalResponse: ToolApprovalHandler
 }
@@ -499,12 +501,26 @@ function ChatConversationContent(props: ChatConversationContentProps) {
     sessionContextUsage,
     isCompacting,
     isLoadingMessages,
+    hasLoadFailed,
     showWaiting,
     thinkingEnabled
   } = props
 
   if (messages.length === 0 && isLoadingMessages) {
     return null
+  }
+
+  if (hasLoadFailed) {
+    return (
+      <ConversationContent className="gap-4 p-4">
+        <ConversationEmptyState>
+          <h3 className="text-sm font-medium">{t("common.loadFailed")}</h3>
+          <Button onClick={props.handleRetryLoad} size="sm" variant="outline">
+            {t("common.retry")}
+          </Button>
+        </ConversationEmptyState>
+      </ConversationContent>
+    )
   }
 
   if (messages.length === 0) {
@@ -597,8 +613,7 @@ function useKnowledgePage() {
     deleteEmptyChat,
     isSessionEmpty
   } = useChatSessions({
-    autoLoad: true,
-    autoCreateIfEmpty: true
+    autoLoad: true
   })
 
   const {
@@ -622,6 +637,7 @@ function useKnowledgePage() {
     isLoading,
     isCompacting,
     isLoadingMessages,
+    hasLoadFailed,
     error: chatError,
     sendMessage,
     compactContext,
@@ -755,6 +771,26 @@ function useKnowledgePage() {
 
   useSyncSidebarCollapsed(isHistoryCollapsed)
 
+  const loadChat = useCallback(
+    (chatId: string) => {
+      loadedChatIdRef.current = chatId
+
+      // Synchronously restore from cache to avoid blank flash, then revalidate
+      restoreFromCache(chatId)
+      loadMessages(chatId).catch((error: unknown) => {
+        loadedChatIdRef.current = null
+        toast.error(getErrorMessage(error))
+      })
+    },
+    [loadMessages, restoreFromCache]
+  )
+
+  const handleRetryLoad = useCallback(() => {
+    if (selectedChatId) {
+      loadChat(selectedChatId)
+    }
+  }, [selectedChatId, loadChat])
+
   // Before paint, so a switch never shows an empty chat with a usable input
   useLayoutEffect(() => {
     if (!selectedChatId) {
@@ -767,15 +803,8 @@ function useKnowledgePage() {
       return
     }
 
-    loadedChatIdRef.current = selectedChatId
-
-    // Synchronously restore from cache to avoid blank flash, then revalidate
-    restoreFromCache(selectedChatId)
-    loadMessages(selectedChatId).catch((error: unknown) => {
-      loadedChatIdRef.current = null
-      toast.error(getErrorMessage(error))
-    })
-  }, [selectedChatId, clearMessages, loadMessages, restoreFromCache])
+    loadChat(selectedChatId)
+  }, [selectedChatId, clearMessages, loadChat])
 
   useAutoCompact({
     selectedChatId,
@@ -978,6 +1007,7 @@ function useKnowledgePage() {
         !(trimmedText || hasFiles) ||
         isPending ||
         isLoadingMessages ||
+        hasLoadFailed ||
         !selectedChatId
       ) {
         return
@@ -1015,6 +1045,7 @@ function useKnowledgePage() {
     [
       isPending,
       isLoadingMessages,
+      hasLoadFailed,
       selectedChatId,
       selectedProvider,
       isImageMode,
@@ -1040,7 +1071,11 @@ function useKnowledgePage() {
   )
 
   const isInputDisabled =
-    isPending || isLoadingMessages || !hasApiKey || !selectedChatId
+    isPending ||
+    isLoadingMessages ||
+    hasLoadFailed ||
+    !hasApiKey ||
+    !selectedChatId
   const inputPlaceholder = resolveInputPlaceholder(t, hasApiKey, isImageMode)
 
   const contextPopoverDetails = useMemo(
@@ -1060,9 +1095,11 @@ function useKnowledgePage() {
     handleNewChat,
     handleOpenWebSearchPanel,
     handleRemoveNote,
+    handleRetryLoad,
     handleSelectChat,
     handleSubmit,
     handleTextareaChange,
+    hasLoadFailed,
     hasToggleableReasoning,
     imageGenerationEnabled,
     inputPlaceholder,
@@ -1180,7 +1217,7 @@ interface KnowledgeComposerProps {
 function KnowledgeComposer(props: KnowledgeComposerProps) {
   const { t } = useTranslation()
   return (
-    <div className="grid shrink-0 gap-4 pt-4">
+    <div className="grid shrink-0 grid-cols-1 gap-4 pt-4">
       <div className="relative w-full px-4 pb-4">
         <MentionPopover {...props.mentionPopoverProps} />
         <PromptInput
@@ -1215,8 +1252,8 @@ function KnowledgeComposer(props: KnowledgeComposerProps) {
               value={props.inputValue}
             />
           </PromptInputBody>
-          <PromptInputFooter className="px-3">
-            <PromptInputTools>
+          <PromptInputFooter className="flex-wrap px-3">
+            <PromptInputTools className="min-w-0 flex-wrap">
               <PromptInputActionMenu>
                 <PromptInputActionMenuTrigger
                   aria-label={t("knowledge.addAttachments")}
@@ -1274,7 +1311,7 @@ function KnowledgeComposer(props: KnowledgeComposerProps) {
               </Link>
             </PromptInputTools>
 
-            <div className="flex items-center gap-1">
+            <div className="ml-auto flex items-center gap-1">
               {!props.isImageMode && (
                 <ContextUsagePopover
                   contextPopoverDetails={props.contextPopoverDetails}
@@ -1315,9 +1352,11 @@ function KnowledgePage() {
     handleNewChat,
     handleOpenWebSearchPanel,
     handleRemoveNote,
+    handleRetryLoad,
     handleSelectChat,
     handleSubmit,
     handleTextareaChange,
+    hasLoadFailed,
     hasToggleableReasoning,
     imageGenerationEnabled,
     inputPlaceholder,
@@ -1354,7 +1393,7 @@ function KnowledgePage() {
   } = useKnowledgePage()
 
   return (
-    <div className="relative flex h-svh overflow-hidden">
+    <div className="relative flex h-[calc(100svh-3rem)] overflow-hidden md:h-svh">
       <Sheet onOpenChange={setMobileHistoryOpen} open={isMobileHistoryOpen}>
         <SheetContent
           className="w-[85vw] max-w-[320px] p-0 sm:w-[320px]"
@@ -1403,6 +1442,8 @@ function KnowledgePage() {
               addToolApprovalResponse={addToolApprovalResponse}
               handleCompactNow={handleCompactNow}
               handleOpenWebSearchPanel={handleOpenWebSearchPanel}
+              handleRetryLoad={handleRetryLoad}
+              hasLoadFailed={hasLoadFailed}
               isCompacting={isCompacting}
               isLoadingMessages={isLoadingMessages || isSessionsLoading}
               messages={messages}
