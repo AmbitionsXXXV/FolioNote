@@ -1,12 +1,21 @@
 import type { Word } from "@folionote/japanese"
 import { Button, Tabs } from "@heroui/react"
-import { Search01Icon } from "@hugeicons-pro/core-stroke-rounded"
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react"
+import { Cancel01Icon, Search01Icon } from "@hugeicons-pro/core-stroke-rounded"
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore
+} from "react"
 
+import { missingRanges, reachedEnd } from "../shared/timeline"
 import { DisplayMenu } from "./display-menu"
 import { removeWord } from "./folionote"
 import { LinesView } from "./lines-view"
 import { nameCorrector } from "./names"
+import { dropPassage, keepPassage, makePassage, syncPassages } from "./passages"
+import type { SyncProblem } from "./passages"
 import { PlayerBar } from "./player-bar"
 import type { RecognizerStatus } from "./recognizer"
 import { SavedView } from "./saved-view"
@@ -16,12 +25,13 @@ import type { ServiceId } from "./services"
 import type { Session } from "./session"
 import { SettingsView } from "./settings-view"
 import type { SettingsPage } from "./settings-view"
-import { addSaved, dropSaved, findSavedLine, useStored } from "./storage"
-import type { SavedItem, SavedWord } from "./storage"
+import { dropSaved, findSavedLine, useStored } from "./storage"
+import type { SavedItem, SavedPassage, SavedWord } from "./storage"
 import { activeLineIndex } from "./transcript"
 import type { TranscriptLine } from "./transcript"
-import { IconButton, Message } from "./ui"
-import { useTranslations } from "./use-translations"
+import { IconButton, Message, PageHeader } from "./ui"
+import { translationOf, useTranslations } from "./use-translations"
+import { WholeView } from "./whole-view"
 import { WordSheet } from "./word-sheet"
 
 const TABS = [
@@ -49,7 +59,9 @@ export function App({ session }: { session: Session }) {
   const saved = useStored("saved")
   const settings = useStored("settings")
   const transcribe = useStored("transcribe")
-  const [view, setView] = useState<"main" | "search" | SettingsPage>("main")
+  const [view, setView] = useState<"main" | "search" | "whole" | SettingsPage>(
+    "main"
+  )
   const [tab, setTab] = useState<Tab>("lines")
   const [loopStart, setLoopStart] = useState<number | null>(null)
   const [revealed, setRevealed] = useState(NO_LINES)
@@ -57,6 +69,22 @@ export function App({ session }: { session: Session }) {
     word: Word
     line: TranscriptLine
   } | null>(null)
+
+  /** Where the first and the latest of the chosen lines start. */
+  const [pick, setPick] = useState<{ from: number; to: number } | null>(null)
+  const [savingWhole, setSavingWhole] = useState(false)
+  const [syncProblem, setSyncProblem] = useState<SyncProblem>(null)
+
+  const { videoUrl } = state
+  const sync = useCallback(async () => {
+    if (videoUrl) setSyncProblem(await syncPassages(videoUrl))
+  }, [videoUrl])
+  // Coming back can mean having signed in, or saved something on the iPhone.
+  useEffect(() => {
+    void sync()
+    window.addEventListener("focus", sync)
+    return () => window.removeEventListener("focus", sync)
+  }, [sync])
 
   const lines = useMemo(() => {
     const correct = nameCorrector(names)
@@ -122,24 +150,60 @@ export function App({ session }: { session: Session }) {
     session.seek(time)
   }
 
+  const source = { videoUrl, videoTitle: state.title }
+
   const toggleLine = async (line: TranscriptLine) => {
-    const existing = findSavedLine(saved, state.videoUrl, line.start)
-    if (existing) {
-      await dropSaved(existing.id)
-      return
+    const existing = findSavedLine(saved, videoUrl, line.start)
+    if (existing) await dropPassage(existing)
+    else await keepPassage(await makePassage(source, [line], translationOf))
+    await sync()
+  }
+
+  const startPicking = (line: TranscriptLine) => {
+    session.send({ type: "pause" })
+    setPick({ from: line.start, to: line.start })
+  }
+  const ends = pick
+    ? [pick.from, pick.to]
+        .map((at) => lines.findIndex((line) => line.start === at))
+        .toSorted((a, b) => a - b)
+    : []
+  const [firstPicked = -1, lastPicked = -1] = ends
+  // A line that was just recognized again can have moved; then nothing is.
+  const picked: [number, number] | null =
+    firstPicked === -1 ? null : [firstPicked, lastPicked]
+  const pickedLines = picked ? lines.slice(picked[0], picked[1] + 1) : []
+  const savePicked = async () => {
+    setPick(null)
+    await keepPassage(await makePassage(source, pickedLines, translationOf))
+    await sync()
+  }
+
+  const missing = missingRanges(state.heard, state.duration)
+  const saveWhole = async () => {
+    setSavingWhole(true)
+    try {
+      await keepPassage(
+        await makePassage(source, lines, translationOf, {
+          duration: state.duration,
+          heard: state.heard
+        })
+      )
+      setView("main")
+      setTab("saved")
+    } finally {
+      setSavingWhole(false)
     }
-    await addSaved({
-      kind: "line",
-      id: crypto.randomUUID(),
-      videoUrl: state.videoUrl,
-      videoTitle: state.title,
-      time: line.start,
-      text: line.text
-    })
+    await sync()
   }
 
   const removeSaved = async (item: SavedItem) => {
-    if (item.kind === "word" && item.entryId !== null) {
+    if (item.kind !== "word") {
+      await dropPassage(item)
+      await sync()
+      return
+    }
+    if (item.entryId !== null) {
       try {
         await removeWord(item.entryId)
       } catch (error) {
@@ -180,6 +244,18 @@ export function App({ session }: { session: Session }) {
     )
   }
 
+  if (view === "whole") {
+    return (
+      <WholeView
+        missing={missing}
+        onClose={() => setView("main")}
+        onPlay={playAt}
+        onSave={saveWhole}
+        saving={savingWhole}
+      />
+    )
+  }
+
   if (view !== "main") {
     return (
       <SettingsView
@@ -191,7 +267,16 @@ export function App({ session }: { session: Session }) {
     )
   }
 
-  const header = (
+  const header = picked ? (
+    <PageHeader>
+      <IconButton
+        icon={Cancel01Icon}
+        label="取消选择"
+        onPress={() => setPick(null)}
+      />
+      <h1 className="flex-1 font-semibold">已选 {pickedLines.length} 句</h1>
+    </PageHeader>
+  ) : (
     <header className="flex h-15 shrink-0 items-center pr-2 pl-4">
       <h1 className="min-w-0 flex-1 truncate font-semibold" lang="ja">
         {state.title}
@@ -243,6 +328,34 @@ export function App({ session }: { session: Session }) {
     !state.captureFailed &&
     (state.recognizing || lines.length === 0)
 
+  const whole = savedHere.find(
+    (item): item is SavedPassage => item.kind === "whole"
+  )
+  const wholeButton =
+    !waiting && reachedEnd(state.heard, state.duration) && lines.length > 0 ? (
+      <Button
+        className="mt-3 mb-2"
+        fullWidth
+        isDisabled={savingWhole || whole?.lineCount === lines.length}
+        onPress={() => {
+          if (missing.length > 0) setView("whole")
+          else void saveWhole()
+        }}
+        size="lg"
+      >
+        {whole?.lineCount === lines.length ? "已收藏整篇" : "收藏整篇"}
+      </Button>
+    ) : null
+  const bottomBar = picked ? (
+    <footer className="shrink-0 border-t border-separator p-4">
+      <Button fullWidth onPress={savePicked} size="lg">
+        {pickedLines.length > 1 ? "收藏这段对话" : "收藏这句"}
+      </Button>
+    </footer>
+  ) : (
+    player
+  )
+
   return (
     <>
       {header}
@@ -254,16 +367,18 @@ export function App({ session }: { session: Session }) {
         }}
         selectedKey={tab}
       >
-        <Tabs.ListContainer className="mx-4 mb-2 shrink-0 bg-default">
-          <Tabs.List aria-label="内容">
-            {TABS.map(({ id, label }) => (
-              <Tabs.Tab id={id} key={id}>
-                {label}
-                <Tabs.Indicator />
-              </Tabs.Tab>
-            ))}
-          </Tabs.List>
-        </Tabs.ListContainer>
+        {picked ? null : (
+          <Tabs.ListContainer className="mx-4 mb-2 shrink-0 bg-default">
+            <Tabs.List aria-label="内容">
+              {TABS.map(({ id, label }) => (
+                <Tabs.Tab id={id} key={id}>
+                  {label}
+                  <Tabs.Indicator />
+                </Tabs.Tab>
+              ))}
+            </Tabs.List>
+          </Tabs.ListContainer>
+        )}
         <Tabs.Panel className={PANEL} id="lines">
           {state.captureFailed && lines.length === 0 ? (
             <Message text="读不到这个视频的声音" />
@@ -277,7 +392,13 @@ export function App({ session }: { session: Session }) {
               }
               lines={lines}
               listenFirst={settings.listenFirst}
-              onPlay={playLine}
+              ending={picked ? null : (stopped ?? wholeButton)}
+              onPlay={(index) => {
+                const to = lines[index]?.start
+                if (!pick) playLine(index)
+                else if (to !== undefined) setPick({ ...pick, to })
+              }}
+              picked={picked}
               onReveal={(line) =>
                 setRevealed((current) => new Set([...current, line.start]))
               }
@@ -285,11 +406,14 @@ export function App({ session }: { session: Session }) {
                 session.send({ type: "pause" })
                 setSelection({ word, line })
               }}
-              onToggleSaved={toggleLine}
+              onToggleSaved={(line) => {
+                if (findSavedLine(savedHere, videoUrl, line.start)) {
+                  void toggleLine(line)
+                } else startPicking(line)
+              }}
               revealed={revealed}
               savedWords={savedBaseForms}
               selectedWord={selection?.word ?? null}
-              stopped={stopped}
               translations={translations}
               waiting={waiting}
             />
@@ -300,6 +424,8 @@ export function App({ session }: { session: Session }) {
             items={savedHere}
             onPlay={(item) => playAt(item.time)}
             onRemove={removeSaved}
+            onRetry={sync}
+            problem={syncProblem}
           />
         </Tabs.Panel>
       </Tabs>
@@ -319,7 +445,7 @@ export function App({ session }: { session: Session }) {
           word={selection.word}
         />
       ) : (
-        player
+        bottomBar
       )}
     </>
   )

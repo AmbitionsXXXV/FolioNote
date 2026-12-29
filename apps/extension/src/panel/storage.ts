@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react"
 
+import type { PassageLine } from "./folionote"
 import { DEFAULT_NAMES } from "./names"
 import type { NameRule } from "./names"
 import {
@@ -27,12 +28,43 @@ export interface SavedWord extends SavedBase {
   entryId: number | null
 }
 
-export interface SavedLine extends SavedBase {
+/** A line, several in a row, or everything heard of the video. */
+export interface SavedPassage extends SavedBase {
+  kind: "line" | "dialogue" | "whole"
+  /** Its id in FolioNote; null until it has got there. */
+  remoteId: string | null
+  end: number
+  /** All lines until it is in FolioNote, then only the first ones. */
+  lines: PassageLine[]
+  lineCount: number
+  /** Whole pieces only: seconds of video, and how much of it was heard. */
+  duration?: number
+  covered?: number
+}
+
+export type SavedItem = SavedWord | SavedPassage
+
+/** How the first version kept a line. */
+interface FirstVersionLine extends SavedBase {
   kind: "line"
   text: string
 }
 
-export type SavedItem = SavedWord | SavedLine
+export const upgradeSaved = (
+  items: readonly (SavedItem | FirstVersionLine)[]
+): SavedItem[] =>
+  items.map((item) => {
+    if (!("text" in item)) return item
+    const { text, ...base } = item
+    const startMs = Math.round(base.time * 1000)
+    return {
+      ...base,
+      remoteId: null,
+      end: base.time,
+      lines: [{ startMs, endMs: startMs, text }],
+      lineCount: 1
+    }
+  })
 
 export interface Settings {
   furigana: boolean
@@ -44,6 +76,8 @@ export interface Settings {
 interface StoredValues {
   names: NameRule[]
   saved: SavedItem[]
+  /** FolioNote ids of passages dropped here but not there yet. */
+  removed: string[]
   settings: Settings
   transcribe: TaskSettings
   translate: TaskSettings
@@ -55,6 +89,7 @@ interface StoredValues {
 const INITIAL: StoredValues = {
   names: DEFAULT_NAMES,
   saved: [],
+  removed: [],
   settings: {
     furigana: true,
     translation: false,
@@ -70,21 +105,28 @@ const INITIAL: StoredValues = {
 let values = INITIAL
 const listeners = new Set<() => void>()
 
+/** Values from an earlier version, completed with what came later. */
+const upToDate = (stored: Partial<StoredValues>): StoredValues => ({
+  ...INITIAL,
+  ...stored,
+  saved: upgradeSaved(stored.saved ?? []),
+  settings: { ...INITIAL.settings, ...stored.settings }
+})
+
+function show(changed: Partial<StoredValues>): void {
+  values = { ...values, ...changed }
+  for (const listener of listeners) listener()
+}
+
 export async function loadStorage(): Promise<void> {
-  const stored = await chrome.storage.local.get<Partial<StoredValues>>(null)
-  values = {
-    ...INITIAL,
-    ...stored,
-    // Switches added in a later version start from their default.
-    settings: { ...INITIAL.settings, ...stored.settings }
-  }
+  values = upToDate(await chrome.storage.local.get<Partial<StoredValues>>(null))
   // Another window's panel can save too; keep every open panel in step.
   chrome.storage.local.onChanged.addListener((changes) => {
-    const changed = Object.fromEntries(
-      Object.entries(changes).map(([key, { newValue }]) => [key, newValue])
+    show(
+      Object.fromEntries(
+        Object.entries(changes).map(([key, { newValue }]) => [key, newValue])
+      )
     )
-    values = { ...values, ...changed }
-    for (const listener of listeners) listener()
   })
 }
 
@@ -101,27 +143,50 @@ export const useStored = <Key extends keyof StoredValues>(
   key: Key
 ): StoredValues[Key] => useSyncExternalStore(subscribeStored, () => values[key])
 
-export async function store<Key extends keyof StoredValues>(
+let lastWrite: Promise<unknown> = Promise.resolve()
+
+/** One write after another, each from what is stored by then, so none is lost. */
+export function store<Key extends keyof StoredValues>(
   key: Key,
   update: (current: StoredValues[Key]) => StoredValues[Key]
 ): Promise<void> {
-  await chrome.storage.local.set({ [key]: update(values[key]) })
+  const write = lastWrite.then(async () => {
+    const stored = await chrome.storage.local.get<Partial<StoredValues>>(key)
+    const next = update(upToDate(stored)[key])
+    await chrome.storage.local.set({ [key]: next })
+    show({ [key]: next })
+  })
+  lastWrite = write.catch(() => null)
+  return write
 }
 
 /** Recognition can place a line slightly differently on another visit. */
 const SAME_LINE_SECONDS = 0.7
 
-export const findSavedLine = (
+/** The line on its own, or the dialogue it was saved in. */
+export function findSavedLine(
   saved: readonly SavedItem[],
   videoUrl: string,
   time: number
-): SavedLine | undefined =>
-  saved.find(
-    (item): item is SavedLine =>
-      item.kind === "line" &&
+): SavedPassage | undefined {
+  const here = saved.filter(
+    (item): item is SavedPassage =>
       item.videoUrl === videoUrl &&
-      Math.abs(item.time - time) < SAME_LINE_SECONDS
+      (item.kind === "line" || item.kind === "dialogue")
   )
+  return (
+    here.find(
+      (item) =>
+        item.kind === "line" && Math.abs(item.time - time) < SAME_LINE_SECONDS
+    ) ??
+    here.find(
+      (item) =>
+        item.kind === "dialogue" &&
+        time > item.time - SAME_LINE_SECONDS &&
+        time < item.end
+    )
+  )
+}
 
 export const addSaved = (item: SavedItem): Promise<void> =>
   store("saved", (saved) => [

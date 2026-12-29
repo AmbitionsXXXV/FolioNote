@@ -10,6 +10,9 @@ import { lineKey, Translator } from "./translator"
 
 const translator = new Translator()
 
+export const translationOf = (line: TranscriptLine): string | undefined =>
+  translator.getState().texts.get(lineKey(line))
+
 /** What stands under a line: its translation, or what stops it from coming. */
 export type LineTranslations = (
   line: TranscriptLine,

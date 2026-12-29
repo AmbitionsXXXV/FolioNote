@@ -50,6 +50,35 @@ export function mergeRanges(ranges: readonly TimeRange[]): TimeRange[] {
   return merged
 }
 
+/** Pauses at the seams between two passes aren't missing speech. */
+const MISSING_SECONDS = 3
+
+/** The stretches of the video nobody has listened to yet. */
+export function missingRanges(
+  heard: readonly TimeRange[],
+  duration: number
+): TimeRange[] {
+  const missing: TimeRange[] = []
+  let end = 0
+  for (const range of [
+    ...mergeRanges(heard),
+    { start: duration, end: duration }
+  ]) {
+    if (range.start - end >= MISSING_SECONDS) {
+      missing.push({ start: end, end: range.start })
+    }
+    end = Math.max(end, range.end)
+  }
+  return missing
+}
+
+/** Whether the listener has got to the end, whatever they skipped before. */
+export const reachedEnd = (
+  heard: readonly TimeRange[],
+  duration: number
+): boolean =>
+  duration > 0 && heard.some((range) => range.end > duration - MISSING_SECONDS)
+
 export const isCovered = (
   ranges: readonly TimeRange[],
   time: number

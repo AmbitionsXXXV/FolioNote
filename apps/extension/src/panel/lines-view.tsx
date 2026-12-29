@@ -54,41 +54,66 @@ const isGliding = (box: HTMLElement): boolean =>
     )
 
 /**
- * Slides one highlight between lines. Layout changes move it at once, unless it
- * is already sliding: then only its destination changes.
+ * Slides one highlight between lines, stretching it over all that are marked.
+ * Layout changes move it at once, unless it is already sliding: then only its
+ * destination changes.
  */
 function useHighlight(
   content: RefObject<HTMLElement | null>,
   highlight: RefObject<HTMLElement | null>,
-  activeStart: number | undefined
+  /** Changes whenever other lines are marked. */
+  marked: string
 ): void {
   useLayoutEffect(() => {
     const box = highlight.current
-    const row = content.current?.querySelector<HTMLElement>("[aria-current]")
     if (!(box && content.current)) return
-    box.hidden = !row
-    if (!row) return
+    const rows = [
+      ...content.current.querySelectorAll<HTMLElement>("[data-marked]")
+    ]
+    const [first] = rows
+    const last = rows.at(-1)
+    box.hidden = !first
+    if (!(first && last)) return
 
     let placed = ""
     const place = (animate: boolean) => {
-      const next = `${row.offsetTop}/${row.offsetHeight}`
+      const top = first.offsetTop
+      const height = last.offsetTop + last.offsetHeight - top
+      const next = `${top}/${height}`
       if (next === placed) return
       placed = next
       box.toggleAttribute("data-gliding", animate)
-      box.style.transform = `translateY(${row.offsetTop}px)`
-      box.style.height = `${row.offsetHeight}px`
+      box.style.transform = `translateY(${top}px)`
+      box.style.height = `${height}px`
     }
     const wasPlaced = box.style.height !== ""
     place(wasPlaced)
     const observer = new ResizeObserver(() => place(isGliding(box)))
     observer.observe(content.current)
     return () => observer.disconnect()
-  }, [content, highlight, activeStart])
+  }, [content, highlight, marked])
+}
+
+/** Keeps the lines where they are when what stands above the list changes. */
+function useSteadyScroll(
+  scroller: RefObject<HTMLElement | null>,
+  picking: boolean
+): void {
+  const top = useRef<number | null>(null)
+  useLayoutEffect(() => {
+    const list = scroller.current
+    if (!list) return
+    const now = list.getBoundingClientRect().top
+    if (top.current !== null) list.scrollTop += now - top.current
+    top.current = now
+  }, [scroller, picking])
 }
 
 function LineRow({
   line,
   active,
+  marked,
+  picking,
   arrival,
   hidden,
   saved,
@@ -103,6 +128,10 @@ function LineRow({
 }: {
   line: TranscriptLine
   active: boolean
+  /** Under the highlight: the current line, or one that was picked. */
+  marked: boolean
+  /** Lines are being chosen, so a tap picks instead of playing. */
+  picking: boolean
   /** Place in the batch it came in with; undefined for lines already shown. */
   arrival: number | undefined
   hidden: boolean
@@ -122,20 +151,22 @@ function LineRow({
 
   useEffect(() => {
     const list = row.current?.closest<HTMLElement>("[data-scroller]")
-    if (!(active && row.current && list)) return
+    if (!(active && !picking && row.current && list)) return
     const scrolledAt = Number(list.dataset.scrolledAt ?? 0)
     if (Date.now() - scrolledAt < FOLLOW_AGAIN_MS) return
     row.current.scrollIntoView({
       block: "center",
       behavior: reducedMotion.matches ? "auto" : "smooth"
     })
-  }, [active])
+  }, [active, picking])
 
+  const press = hidden ? onReveal : onPlay
+  const playLabel = picking ? `选到 ${time} 这一句` : `从 ${time} 播放`
   const text = (
     <LineText
       analysis={analysis}
       furigana={furigana}
-      onSelect={active && !hidden ? onSelectWord : undefined}
+      onSelect={active && !hidden && !picking ? onSelectWord : undefined}
       savedWords={savedWords}
       selected={selectedWord}
       text={line.text}
@@ -147,14 +178,15 @@ function LineRow({
     <li
       aria-current={active ? "true" : undefined}
       className={`flex rounded-lg pl-2 ${arrival === undefined ? "" : "line-new"}`}
+      data-marked={marked ? "" : undefined}
       data-ready={ready ? "" : undefined}
       ref={row}
       style={{ "--order": arrival } as CSSProperties}
     >
       <button
-        aria-label={hidden ? `显示 ${time} 这一句` : `从 ${time} 播放`}
+        aria-label={hidden ? `显示 ${time} 这一句` : playLabel}
         className={`w-10 shrink-0 self-start py-2 text-left text-xs font-normal text-muted tabular-nums ${furigana ? "leading-[38px]" : "leading-7"}`}
-        onClick={hidden ? onReveal : onPlay}
+        onClick={press}
         type="button"
       >
         {time}
@@ -163,10 +195,10 @@ function LineRow({
           area are buttons themselves, so it can't be one. */}
       {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */}
       <div
-        className={`${textClass} line-text cursor-pointer ${active ? "" : "text-muted"} ${hidden ? "blur-[6px] select-none" : "blur-none"}`}
+        className={`${textClass} line-text cursor-pointer ${marked ? "" : "text-muted"} ${hidden ? "blur-[6px] select-none" : "blur-none"}`}
         aria-hidden={hidden}
         lang="ja"
-        onClick={hidden ? onReveal : onPlay}
+        onClick={press}
       >
         {text}
         {translation ? (
@@ -179,10 +211,10 @@ function LineRow({
         ) : null}
       </div>
       <div className="w-10 shrink-0 pt-1">
-        {(active || saved) && !hidden ? (
+        {(active || saved) && !hidden && !picking ? (
           <StarToggle
             isSelected={saved}
-            label={saved ? "取消存整句" : "存整句"}
+            label={saved ? "取消收藏" : "收藏"}
             onChange={onToggleSaved}
           />
         ) : null}
@@ -196,8 +228,9 @@ const SKELETON_WIDTHS = ["w-60", "w-44"]
 export function LinesView({
   lines,
   activeIndex,
+  picked,
   waiting,
-  stopped,
+  ending,
   listenFirst,
   revealed,
   furigana,
@@ -212,10 +245,12 @@ export function LinesView({
 }: {
   lines: TranscriptLine[]
   activeIndex: number
+  /** First and last index while lines are being chosen. */
+  picked: readonly [number, number] | null
   /** More lines are being recognized. */
   waiting: boolean
   /** Shown after the last line when no more will come. */
-  stopped: ReactNode
+  ending: ReactNode
   listenFirst: boolean
   revealed: ReadonlySet<number>
   furigana: boolean
@@ -232,7 +267,13 @@ export function LinesView({
   const list = useRef<HTMLOListElement>(null)
   const highlight = useRef<HTMLDivElement>(null)
   const arrivals = useArrivals(lines)
-  useHighlight(list, highlight, lines[activeIndex]?.start)
+  const [firstMarked, lastMarked] = picked ?? [activeIndex, activeIndex]
+  useHighlight(
+    list,
+    highlight,
+    `${lines[firstMarked]?.start}-${lines[lastMarked]?.start}`
+  )
+  useSteadyScroll(scroller, picked !== null)
   const markScrolled = () => {
     if (scroller.current) {
       scroller.current.dataset.scrolledAt = String(Date.now())
@@ -263,14 +304,19 @@ export function LinesView({
               arrival={arrivals.get(line.start)}
               furigana={furigana}
               hidden={
-                listenFirst && index >= activeIndex && !revealed.has(line.start)
+                listenFirst &&
+                !picked &&
+                index >= activeIndex &&
+                !revealed.has(line.start)
               }
               key={line.start}
               line={line}
+              marked={index >= firstMarked && index <= lastMarked}
               onPlay={() => onPlay(index)}
               onReveal={() => onReveal(line)}
               onSelectWord={(word) => onSelectWord(word, line)}
               onToggleSaved={() => onToggleSaved(line)}
+              picking={picked !== null}
               saved={isSaved(line)}
               savedWords={savedWords}
               selectedWord={index === activeIndex ? selectedWord : null}
@@ -292,7 +338,7 @@ export function LinesView({
               ))
             : null}
         </ol>
-        {stopped}
+        {ending}
       </div>
     </div>
   )

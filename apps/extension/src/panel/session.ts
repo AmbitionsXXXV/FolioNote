@@ -6,6 +6,7 @@ import type {
   PanelMessage
 } from "../shared/protocol"
 import { isSupportedUrl } from "../shared/site"
+import type { TimeRange } from "../shared/timeline"
 import { CloudRecognizer, LocalRecognizer } from "./recognizer"
 import type { Recognizer, RecognizerStatus } from "./recognizer"
 import { getStored, subscribeStored } from "./storage"
@@ -17,9 +18,12 @@ export interface SessionState {
   title: string
   hasVideo: boolean
   time: number
+  duration: number
   paused: boolean
   rate: number
   lines: TranscriptLine[]
+  /** Stretches of the video that have been recognized. */
+  heard: TimeRange[]
   /** Audio is on its way to becoming lines. */
   recognizing: boolean
   recognizer: RecognizerStatus
@@ -33,9 +37,11 @@ const INITIAL: SessionState = {
   title: "",
   hasVideo: false,
   time: 0,
+  duration: 0,
   paused: true,
   rate: 1,
   lines: [],
+  heard: [],
   recognizing: false,
   recognizer: "off",
   localModels: [],
@@ -157,7 +163,8 @@ export class Session {
       hasVideo: false,
       captureFailed: false,
       recognizing: false,
-      lines: allLines(this.chunks)
+      lines: allLines(this.chunks),
+      heard: heardRanges(this.chunks)
     })
 
     await chrome.scripting.executeScript({
@@ -184,8 +191,8 @@ export class Session {
         break
       }
       case "time": {
-        const { time, paused, rate } = message
-        this.update({ time, paused, rate })
+        const { time, duration, paused, rate } = message
+        this.update({ time, duration, paused, rate })
         break
       }
       case "audio": {
@@ -241,7 +248,10 @@ export class Session {
       partial: chunk.partial,
       lines: placeLines(chunk, heard)
     })
-    this.update({ lines: allLines(this.chunks) })
+    this.update({
+      lines: allLines(this.chunks),
+      heard: heardRanges(this.chunks)
+    })
     await chrome.storage.session.set({ [this.state.videoUrl]: this.chunks })
   }
 }
