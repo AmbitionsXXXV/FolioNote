@@ -1,19 +1,22 @@
 @import "tailwindcss";
 
 /* HeroUI v3 design system — must follow Tailwind. The obsidian+amber brand is
-   authored as HeroUI tokens in :root/.dark below, overriding HeroUI's defaults
+   authored as HeroUI tokens in tokens.css, overriding HeroUI's defaults
    so the whole HeroUI component set renders on-brand. */
 @import "@heroui/styles";
 @import "@heroui-pro/react/css";
 /* Design system "FolioNote" uses the Pro Glass theme. Its rules are scoped to
    .glass-light / .glass-dark (set by apps/web GlassThemeSync); the unlayered
-   :root / .dark tokens below still win over its token layer. */
+   :root / .dark tokens in tokens.css still win over its token layer. */
 @import "@heroui-pro/react/themes/glass";
 
 @import "tw-animate-css";
 
 @import "./component.css";
+/* Shared with the browser extension; tokens.css also feeds the iPhone app. */
+@import "./tokens.css";
 @import "./radius.css";
+@import "./heroui-overrides.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -137,81 +140,6 @@ textarea::-webkit-resizer {
 :root {
   /* TOC sidebar sticky positioning - set to actual nav height if you have a fixed header */
   --folio-nav-height: 0px;
-  /* BEGIN HeroUI Pro design system "FolioNote" (21f9302b) — light.
-     Synced from get_design_system_export (css). Edit the design system and
-     re-sync rather than hand-tuning these values. */
-
-  /* Base */
-  --background: oklch(100% 0.0001 263.28);
-  --foreground: oklch(23.66% 0.0103 80.6);
-  --scrollbar: oklch(87.1% 0.008 39.97);
-
-  /* Surfaces — cards, accordions, non-overlay containers */
-  --surface: oklch(100% 0.0001 263.28);
-  --surface-foreground: var(--foreground);
-  --surface-secondary: oklch(96.23% 0.0102 81.79);
-  --surface-secondary-foreground: var(--foreground);
-  --surface-tertiary: oklch(93.6% 0.0148 80.7);
-  --surface-tertiary-foreground: var(--foreground);
-
-  /* Overlays — tooltips, popovers, modals, menus */
-  --overlay: oklch(100% 0.0001 263.28);
-  --overlay-foreground: var(--foreground);
-
-  /* Brand accent — terracotta #B5532F */
-  --accent: oklch(55.94% 0.1369 39.97);
-  --accent-foreground: oklch(100% 0.0001 263.28);
-
-  /* Neutral default control surface */
-  --default: oklch(95.33% 0.0102 81.79);
-  --default-foreground: oklch(23.66% 0.0103 80.6);
-
-  /* Secondary text */
-  --muted: oklch(48.37% 0.0151 63.63);
-
-  /* Status */
-  --success: oklch(58.01% 0.0965 123.62);
-  --success-foreground: var(--snow);
-  --warning: oklch(66.61% 0.122 41.03);
-  --warning-foreground: var(--snow);
-  --danger: oklch(54.42% 0.1809 1.96);
-  --danger-foreground: oklch(0.99 0.005 90);
-
-  /* Lines + focus */
-  --border: oklch(91.45% 0.012 79.76);
-  --separator: oklch(92.97% 0.0119 79.76);
-  --focus: oklch(55.94% 0.1369 39.97);
-  --link: oklch(55.94% 0.1369 39.97);
-
-  /* Form fields */
-  --field-background: oklch(100% 0.0001 263.28);
-  --field-foreground: oklch(23.66% 0.0103 80.6);
-  --field-border: oklch(89.06% 0.0138 78.23);
-  --field-placeholder: oklch(60.85% 0.0172 67.45);
-
-  /* Brand extras */
-  --brand-gold: oklch(66.61% 0.1201 66.69);
-  --brand-almond: oklch(88.45% 0.0377 75.11);
-  --brand-highlight: oklch(93.5% 0.022 54.23);
-
-  /* Charts */
-  --chart-1: oklch(55.94% 0.1369 39.97);
-  --chart-2: oklch(66.61% 0.1201 66.69);
-  --chart-3: oklch(59.37% 0.0639 155.46);
-  --chart-4: oklch(51.85% 0.0672 256.43);
-  --chart-5: oklch(55.81% 0.0466 54.75);
-
-  /* Shadows */
-  --surface-shadow: none;
-  --field-shadow: 0 0 0 0 transparent;
-  /* END HeroUI Pro design system "FolioNote" — light */
-
-  /* Check-in stamps (印章): vermilion ink, indigo for freeze-covered days.
-     App-specific, not part of the design system. */
-  --stamp: oklch(0.53 0.165 33);
-  --stamp-foreground: oklch(0.96 0.008 75);
-  --freeze: oklch(0.47 0.08 258);
-
   /* Legacy shadcn aliases → HeroUI tokens (removed as custom CSS migrates) */
   --card: var(--surface);
   --card-foreground: var(--surface-foreground);
@@ -240,8 +168,6 @@ textarea::-webkit-resizer {
   --font-mono: IBM Plex Mono, monospace;
   --font-display: Fraunces, Georgia, serif;
   --font-script: Story Script, cursive;
-  --radius: 0.5rem;
-  --field-radius: 0.5rem;
   --shadow-x: 0px;
   --shadow-y: 8px;
   --shadow-blur: 16px;
@@ -272,80 +198,6 @@ textarea::-webkit-resizer {
 }
 
 .dark {
-  /* BEGIN HeroUI Pro design system "FolioNote" (21f9302b) — dark.
-     Same token contract as :root. */
-  color-scheme: dark;
-
-  /* Base */
-  --background: oklch(16.45% 0.0027 67.56);
-  --foreground: oklch(96.23% 0.0102 81.79);
-  --scrollbar: oklch(70.5% 0.008 39.97);
-
-  /* Surfaces */
-  --surface: oklch(21.02% 0.0066 78.16);
-  --surface-foreground: var(--foreground);
-  --surface-secondary: oklch(24.54% 0.0087 75.18);
-  --surface-secondary-foreground: var(--foreground);
-  --surface-tertiary: oklch(27.83% 0.01 80.64);
-  --surface-tertiary-foreground: var(--foreground);
-
-  /* Overlays */
-  --overlay: oklch(21.02% 0.0066 78.16);
-  --overlay-foreground: var(--foreground);
-
-  /* Brand accent */
-  --accent: oklch(61.52% 0.1378 40.82);
-  --accent-foreground: oklch(100% 0.0001 263.28);
-
-  /* Neutral default control surface */
-  --default: oklch(27.45% 0.0085 75.22);
-  --default-foreground: oklch(96.23% 0.0102 81.79);
-
-  /* Secondary text */
-  --muted: oklch(73.28% 0.0146 67.53);
-
-  /* Status */
-  --success: oklch(58.01% 0.0965 123.62);
-  --success-foreground: var(--snow);
-  --warning: oklch(66.61% 0.122 41.03);
-  --warning-foreground: var(--snow);
-  --danger: oklch(54.42% 0.1809 1.96);
-  --danger-foreground: oklch(0.96 0.006 90);
-
-  /* Lines + focus */
-  --border: oklch(29.16% 0.0106 73.48);
-  --separator: oklch(26.98% 0.0116 84.58);
-  --segment: oklch(39.64% 0.008 39.97);
-  --focus: oklch(61.52% 0.1378 40.82);
-  --link: oklch(69.2% 0.1183 42.4);
-
-  /* Form fields */
-  --field-background: oklch(21.02% 0.0066 78.16);
-  --field-foreground: oklch(96.23% 0.0102 81.79);
-  --field-border: oklch(31.53% 0.0119 78.13);
-  --field-placeholder: oklch(60.85% 0.0172 67.45);
-
-  /* Brand extras */
-  --brand-gold: oklch(73.94% 0.1142 69.42);
-  --brand-almond: oklch(31.67% 0.0236 69.47);
-  --brand-highlight: oklch(29.31% 0.0329 46.3);
-
-  /* Charts */
-  --chart-1: oklch(64.88% 0.1307 41.97);
-  --chart-2: oklch(73.94% 0.1142 69.42);
-  --chart-3: oklch(69.59% 0.0622 154.44);
-  --chart-4: oklch(66.96% 0.0613 256.6);
-  --chart-5: oklch(69.63% 0.0484 61.48);
-
-  /* Shadows */
-  --surface-shadow: 0 0 0 0 transparent inset;
-  --field-shadow: 0 0 0 0 transparent inset;
-  /* END HeroUI Pro design system "FolioNote" — dark */
-
-  --stamp: oklch(0.66 0.16 33);
-  --stamp-foreground: oklch(0.22 0.02 40);
-  --freeze: oklch(0.72 0.08 258);
-
   /* Legacy shadcn aliases → HeroUI tokens */
   --card: var(--surface);
   --card-foreground: var(--surface-foreground);
@@ -374,8 +226,6 @@ textarea::-webkit-resizer {
   --font-mono: IBM Plex Mono, monospace;
   --font-display: Fraunces, Georgia, serif;
   --font-script: Story Script, cursive;
-  --radius: 0.5rem;
-  --field-radius: 0.5rem;
   --shadow-x: 0px;
   --shadow-y: 8px;
   --shadow-blur: 16px;
@@ -446,18 +296,6 @@ textarea::-webkit-resizer {
   --font-script-ja: var(--font-script-ja);
   --font-script-zh: var(--font-script-zh);
 
-  /* CDS precision scale (AGENTS.md), base 8px = lg. HeroUI reads the same
-     names, so its pills and surfaces get role overrides in radius.css.
-     xs hairline · sm chips · md menu items · lg buttons/inputs ·
-     xl cards/code · 2xl dialogs · 3xl hero surfaces. */
-  --radius-xs: calc(var(--radius) - 6px);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 8px);
-  --radius-3xl: calc(var(--radius) + 16px);
-
   --shadow-2xs: var(--shadow-2xs);
   --shadow-xs: var(--shadow-xs);
   --shadow-sm: var(--shadow-sm);
@@ -476,43 +314,6 @@ textarea::-webkit-resizer {
     @apply bg-background text-foreground;
   }
 }
-
-/* BEGIN HeroUI Pro design system "FolioNote" — base + component overrides.
-   Radius roles stay in radius.css; this block carries the rest of the
-   design system's component rules. Fonts load in apps/web/src/routes/__root.tsx,
-   so the export's @font-face blocks are intentionally not repeated here. */
-@layer base {
-  :where(h1, h2, h3, h4, h5, h6, [role="heading"]) {
-    font-family: var(--font-heading, var(--font-sans, sans-serif));
-  }
-}
-
-@layer components {
-  .button,
-  .toggle-button {
-    font-weight: 600;
-    letter-spacing: 0;
-  }
-
-  .button--outline {
-    background-color: transparent;
-    color: var(--foreground);
-    border: 1px solid var(--border);
-  }
-
-  .card {
-    border: 1px solid var(--border);
-  }
-
-  .input-group__prefix {
-    border-right: none;
-  }
-
-  .input-group__suffix {
-    border-left: none;
-  }
-}
-/* END HeroUI Pro design system "FolioNote" — base + component overrides */
 
 @utility no-scrollbar {
   -ms-overflow-style: none;
