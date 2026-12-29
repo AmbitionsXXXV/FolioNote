@@ -36,10 +36,9 @@ export const replaceChunk = (
   chunks: readonly TranscriptChunk[],
   chunk: TranscriptChunk
 ): TranscriptChunk[] =>
-  [
-    ...chunks.filter((existing) => existing.key !== chunk.key),
-    chunk
-  ].toSorted((a, b) => a.start - b.start)
+  [...chunks.filter((existing) => existing.key !== chunk.key), chunk].toSorted(
+    (a, b) => a.start - b.start
+  )
 
 export const allLines = (
   chunks: readonly TranscriptChunk[]
