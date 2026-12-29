@@ -74,7 +74,12 @@ function ToolbarButton({
 }
 
 function ToolbarSeparator() {
-  return <Separator className="mx-0.5 h-5" orientation="vertical" />
+  return (
+    <Separator
+      className="mx-0.5 h-5 data-[orientation=vertical]:self-center"
+      orientation="vertical"
+    />
+  )
 }
 
 interface LinkPopoverButtonProps {

@@ -380,7 +380,7 @@ export function MessageAttachment({
               type="button"
               variant="ghost"
             >
-              <HugeiconsIcon icon={MultiplicationSignIcon} />
+              <HugeiconsIcon className="size-3" icon={MultiplicationSignIcon} />
               <span className="sr-only">Remove</span>
             </Button>
           )}
@@ -408,7 +408,7 @@ export function MessageAttachment({
               type="button"
               variant="ghost"
             >
-              <HugeiconsIcon icon={MultiplicationSignIcon} />
+              <HugeiconsIcon className="size-3" icon={MultiplicationSignIcon} />
               <span className="sr-only">Remove</span>
             </Button>
           )}

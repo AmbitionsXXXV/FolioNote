@@ -18,6 +18,7 @@
 @import "./styles/sidebar.css";
 @source "../node_modules/streamdown/dist/*.js";
 @source "../../../packages/ai-tools/src/**/*.{ts,tsx}";
+@source "../../../packages/ui/src/**/*.{ts,tsx}";
 
 /* globals.css */
 @keyframes rain {

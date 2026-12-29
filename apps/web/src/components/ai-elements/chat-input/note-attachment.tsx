@@ -42,7 +42,7 @@ export function NoteAttachment({ note, onRemove }: NoteAttachmentProps) {
                 type="button"
                 variant="ghost"
               >
-                <HugeiconsIcon icon={Cancel01Icon} />
+                <HugeiconsIcon className="size-2.5" icon={Cancel01Icon} />
                 <span className="sr-only">
                   {t("knowledge.removeAttachment")}
                 </span>

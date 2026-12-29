@@ -91,6 +91,7 @@ const ContextIcon = () => {
   return (
     <svg
       aria-label={t("knowledge.contextUsageComponent.modelContextUsage")}
+      className="size-[20px]"
       height="20"
       role="img"
       style={{ color: "currentcolor" }}
