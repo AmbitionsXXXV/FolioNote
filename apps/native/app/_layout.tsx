@@ -134,14 +134,7 @@ function StackLayout() {
         />
         <Stack.Screen
           name="japanese/word/[id]"
-          options={{
-            ...detailScreenOptions,
-            // Solid: the text would show through behind the two-line title.
-            headerTransparent: false,
-            headerBlurEffect: undefined,
-            headerStyle: { backgroundColor },
-            title: ""
-          }}
+          options={{ ...detailScreenOptions, title: "" }}
         />
         <Stack.Screen
           name="japanese/read"
@@ -161,7 +154,14 @@ function StackLayout() {
         />
         <Stack.Screen
           name="japanese/saved/[id]"
-          options={{ ...detailScreenOptions, title: "" }}
+          options={{
+            ...detailScreenOptions,
+            // Solid: the text would show through behind the two-line title.
+            headerTransparent: false,
+            headerBlurEffect: undefined,
+            headerStyle: { backgroundColor },
+            title: ""
+          }}
         />
         {/* Daily vocabulary: an immersive session plus two system form sheets. */}
         <Stack.Screen
