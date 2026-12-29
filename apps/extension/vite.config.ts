@@ -18,13 +18,21 @@ const serverUrl = process.env.VITE_SERVER_URL ?? PRODUCTION_SERVER_URL
 const EXTENSION_KEY =
   "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA4a+J0xkk3yjbtCSiTjJqotmJCw9Lnr1uvUBNXvh6cmu2Vv/8Vb+23chZ852P2bOjfq7n+gPihzH3dcdr8+2jfBHdGpqG+NxpK3spwFZ+vcYD/xrIk2iQyTmHR9KAvzfUNceGiYQDcUNHjDwQT5CBtL6HDamwUMyXETEHO9dfog7yfPPD0SkBz4HafmovdjO8mxQkyMY+J3GUw28v99gQ5fvMQ+OpfBeXsA0pOtnmV/SuvdFj5jCPTLyLwgTQ2gwOqVwUUCSrGvR45phpfQDP9WM5PcXmZ1MZFCuS9A9ajiqSrBInCI+QIogKpfn1dDs9K5ScAMAbwIlOibW5RSlndwIDAQAB"
 
+/** Drawn by design/brand/generate-icons.py. */
+const iconFiles = (sizes: number[]) =>
+  Object.fromEntries(sizes.map((size) => [size, `icons/icon-${size}.png`]))
+
 const manifest = {
   manifest_version: 3,
   name: "FolioNote 听读",
   version: "0.1.0",
   key: EXTENSION_KEY,
   minimum_chrome_version: "116",
-  action: { default_title: "FolioNote 听读" },
+  icons: iconFiles([16, 32, 48, 128]),
+  action: {
+    default_title: "FolioNote 听读",
+    default_icon: iconFiles([16, 32])
+  },
   background: { service_worker: "background.js", type: "module" },
   permissions: ["nativeMessaging", "scripting", "sidePanel", "storage"],
   host_permissions: ["https://oneokrock-pf.com/*", `${serverUrl}/*`]
@@ -41,6 +49,13 @@ function extensionFiles(): Plugin {
         fileName: "manifest.json",
         source: JSON.stringify(manifest, null, 2)
       })
+      for (const fileName of Object.values(manifest.icons)) {
+        this.emitFile({
+          type: "asset",
+          fileName,
+          source: await readFile(path.join(import.meta.dirname, fileName))
+        })
+      }
       const require = createRequire(import.meta.url)
       // The package exports only build/index.mjs; dict/ sits beside build/.
       const entry = require.resolve("@patdx/kuromoji")

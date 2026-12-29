@@ -26,6 +26,31 @@
 
 :root {
   color-scheme: light dark;
+  /* SPRING_GENTLE from AGENTS.md (stiffness 220, damping 24, mass 1). */
+  --spring-gentle: linear(
+    0,
+    0.056,
+    0.184,
+    0.338,
+    0.49,
+    0.626,
+    0.739,
+    0.827,
+    0.893,
+    0.941,
+    0.973,
+    0.993,
+    1.005,
+    1.011,
+    1.013,
+    1.013,
+    1.012,
+    1.01,
+    1.008,
+    1.006,
+    1
+  );
+  --spring-gentle-duration: 500ms;
   --background: light-dark(#ffffff, #0f0e0d);
   --foreground: light-dark(#211e19, #f6f2eb);
   --muted: light-dark(#655d56, #afa79f);
@@ -76,4 +101,66 @@ rt {
 
 .icon-filled path {
   fill: currentColor;
+}
+
+.line-highlight {
+  transition: opacity 240ms ease-out;
+}
+
+.line-highlight[data-gliding] {
+  transition:
+    transform var(--spring-gentle-duration) var(--spring-gentle),
+    height var(--spring-gentle-duration) var(--spring-gentle),
+    opacity 240ms ease-out;
+}
+
+/* No empty highlight ahead of a line that is still coming in. */
+:has(> ol > .line-new[aria-current]:not([data-ready])) > .line-highlight {
+  opacity: 0;
+}
+
+.line-text {
+  transition:
+    color 200ms ease-out,
+    filter 240ms ease-out;
+}
+
+/* Kept invisible until its words are known, so furigana never pushes text
+   around while it is being read. */
+.line-new {
+  opacity: 0;
+}
+
+.line-new[data-ready] {
+  animation: line-in var(--spring-gentle-duration) var(--spring-gentle)
+    calc(var(--order) * 45ms) forwards;
+}
+
+@keyframes line-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes line-fade {
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .line-highlight,
+  .line-highlight[data-gliding],
+  .line-text {
+    transition: none;
+  }
+
+  .line-new[data-ready] {
+    animation: line-fade 150ms ease-out forwards;
+  }
 }

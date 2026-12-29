@@ -33,17 +33,25 @@ function analyze(text: string): Promise<AnalyzedText | null> {
   return result
 }
 
-/** Words and furigana of a line; null until they are ready. */
-export function useAnalysis(text: string): AnalyzedText | null {
-  const [analysis, setAnalysis] = useState<AnalyzedText | null>(null)
+/** Words and furigana of a line; `ready` also when there are none to be had. */
+export function useAnalysis(text: string): {
+  analysis: AnalyzedText | null
+  ready: boolean
+} {
+  const [done, setDone] = useState<{
+    text: string
+    analysis: AnalyzedText | null
+  } | null>(null)
   useEffect(() => {
     let current = true
     void analyze(text).then((result) => {
-      if (current) setAnalysis(result)
+      if (current) setDone({ text, analysis: result })
     })
     return () => {
       current = false
     }
   }, [text])
-  return analysis?.text === text ? analysis : null
+  return done?.text === text
+    ? { analysis: done.analysis, ready: true }
+    : { analysis: null, ready: false }
 }

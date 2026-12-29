@@ -1,6 +1,7 @@
 import type { Word } from "@folionote/japanese"
 import { StarIcon } from "@hugeicons-pro/core-stroke-rounded"
-import { useEffect, useRef } from "react"
+import { useEffect, useLayoutEffect, useRef } from "react"
+import type { CSSProperties, RefObject } from "react"
 
 import { formatTime } from "./format"
 import { LineText } from "./line-text"
@@ -11,9 +12,71 @@ import { useAnalysis } from "./use-analysis"
 /** Scrolling by hand means "let me read"; following resumes after this long. */
 const FOLLOW_AGAIN_MS = 4000
 
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)")
+
+/**
+ * Lines recognized while the panel is open, with their place in their batch.
+ * Lines that were there already, or that only got corrected, don't move.
+ */
+function useArrivals(
+  lines: readonly TranscriptLine[]
+): ReadonlyMap<number, number> {
+  const known = useRef<ReadonlySet<number>>(
+    new Set(lines.map((line) => line.start))
+  )
+  const lastEnd = useRef(lines.at(-1)?.end ?? 0)
+  const arrivals = useRef(new Map<number, number>())
+  let order = 0
+  for (const line of lines) {
+    if (known.current.has(line.start) || arrivals.current.has(line.start)) {
+      continue
+    }
+    if (line.start >= lastEnd.current) {
+      arrivals.current.set(line.start, order)
+      order += 1
+    }
+  }
+  useEffect(() => {
+    known.current = new Set(lines.map((line) => line.start))
+    lastEnd.current = lines.at(-1)?.end ?? 0
+  }, [lines])
+  return arrivals.current
+}
+
+/** Slides one highlight between lines; layout changes move it at once. */
+function useHighlight(
+  content: RefObject<HTMLElement | null>,
+  highlight: RefObject<HTMLElement | null>,
+  activeStart: number | undefined
+): void {
+  useLayoutEffect(() => {
+    const box = highlight.current
+    const row = content.current?.querySelector<HTMLElement>("[aria-current]")
+    if (!(box && content.current)) return
+    box.hidden = !row
+    if (!row) return
+
+    let placed = ""
+    const place = (animate: boolean) => {
+      const next = `${row.offsetTop}/${row.offsetHeight}`
+      if (next === placed) return
+      placed = next
+      box.toggleAttribute("data-gliding", animate)
+      box.style.transform = `translateY(${row.offsetTop}px)`
+      box.style.height = `${row.offsetHeight}px`
+    }
+    const wasPlaced = box.style.height !== ""
+    place(wasPlaced)
+    const observer = new ResizeObserver(() => place(false))
+    observer.observe(content.current)
+    return () => observer.disconnect()
+  }, [content, highlight, activeStart])
+}
+
 function LineRow({
   line,
   active,
+  arrival,
   hidden,
   saved,
   furigana,
@@ -26,6 +89,8 @@ function LineRow({
 }: {
   line: TranscriptLine
   active: boolean
+  /** Place in the batch it came in with; undefined for lines already shown. */
+  arrival: number | undefined
   hidden: boolean
   saved: boolean
   furigana: boolean
@@ -36,16 +101,19 @@ function LineRow({
   onToggleSaved: () => void
   onSelectWord: (word: Word) => void
 }) {
-  const analysis = useAnalysis(line.text)
+  const { analysis, ready } = useAnalysis(line.text)
   const row = useRef<HTMLLIElement>(null)
   const time = formatTime(line.start)
 
   useEffect(() => {
-    const list = row.current?.parentElement
+    const list = row.current?.closest<HTMLElement>("[data-scroller]")
     if (!(active && row.current && list)) return
     const scrolledAt = Number(list.dataset.scrolledAt ?? 0)
     if (Date.now() - scrolledAt < FOLLOW_AGAIN_MS) return
-    row.current.scrollIntoView({ block: "center", behavior: "smooth" })
+    row.current.scrollIntoView({
+      block: "center",
+      behavior: reducedMotion.matches ? "auto" : "smooth"
+    })
   }, [active])
 
   const text = (
@@ -63,8 +131,10 @@ function LineRow({
   return (
     <li
       aria-current={active ? "true" : undefined}
-      className={`flex rounded-lg pl-2 ${active ? "bg-accent-soft font-medium" : "text-muted"}`}
+      className={`flex rounded-lg pl-2 ${arrival === undefined ? "" : "line-new"}`}
+      data-ready={ready ? "" : undefined}
       ref={row}
+      style={{ "--order": arrival } as CSSProperties}
     >
       <button
         aria-label={hidden ? `显示 ${time} 这一句` : `从 ${time} 播放`}
@@ -78,7 +148,7 @@ function LineRow({
           area are buttons themselves, so it can't be one. */}
       {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */}
       <div
-        className={`${textClass} cursor-pointer ${hidden ? "blur-[6px] select-none" : ""}`}
+        className={`${textClass} line-text cursor-pointer ${active ? "" : "text-muted"} ${hidden ? "blur-[6px] select-none" : "blur-none"}`}
         aria-hidden={hidden}
         lang="ja"
         onClick={hidden ? onReveal : onPlay}
@@ -133,48 +203,70 @@ export function LinesView({
   onToggleSaved: (line: TranscriptLine) => void
   onSelectWord: (word: Word, line: TranscriptLine) => void
 }) {
+  const scroller = useRef<HTMLDivElement>(null)
   const list = useRef<HTMLOListElement>(null)
+  const highlight = useRef<HTMLDivElement>(null)
+  const arrivals = useArrivals(lines)
+  useHighlight(list, highlight, lines[activeIndex]?.start)
   const markScrolled = () => {
-    if (list.current) list.current.dataset.scrolledAt = String(Date.now())
+    if (scroller.current) {
+      scroller.current.dataset.scrolledAt = String(Date.now())
+    }
   }
   return (
-    <ol
-      aria-label="句子"
-      className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto p-2"
+    <div
+      className="min-h-0 flex-1 overflow-y-auto p-2"
+      data-scroller
       onTouchMove={markScrolled}
       onWheel={markScrolled}
-      ref={list}
+      ref={scroller}
     >
-      {lines.map((line, index) => (
-        <LineRow
-          active={index === activeIndex}
-          furigana={furigana}
-          hidden={
-            listenFirst && index >= activeIndex && !revealed.has(line.start)
-          }
-          key={line.start}
-          line={line}
-          onPlay={() => onPlay(index)}
-          onReveal={() => onReveal(line)}
-          onSelectWord={(word) => onSelectWord(word, line)}
-          onToggleSaved={() => onToggleSaved(line)}
-          saved={isSaved(line)}
-          savedWords={savedWords}
-          selectedWord={index === activeIndex ? selectedWord : null}
+      <div className="relative">
+        <div
+          className="line-highlight absolute inset-x-0 top-0 rounded-lg bg-accent-soft"
+          hidden
+          ref={highlight}
         />
-      ))}
-      {waiting
-        ? SKELETON_WIDTHS.map((width) => (
-            <li
-              aria-hidden="true"
-              className="flex min-h-13 items-center gap-3 px-2"
-              key={width}
-            >
-              <span className="h-2.5 w-7 rounded-sm bg-surface-tertiary" />
-              <span className={`h-4 rounded-sm bg-surface-tertiary ${width}`} />
-            </li>
-          ))
-        : null}
-    </ol>
+        <ol
+          aria-label="句子"
+          className="relative flex flex-col gap-0.5"
+          ref={list}
+        >
+          {lines.map((line, index) => (
+            <LineRow
+              active={index === activeIndex}
+              arrival={arrivals.get(line.start)}
+              furigana={furigana}
+              hidden={
+                listenFirst && index >= activeIndex && !revealed.has(line.start)
+              }
+              key={line.start}
+              line={line}
+              onPlay={() => onPlay(index)}
+              onReveal={() => onReveal(line)}
+              onSelectWord={(word) => onSelectWord(word, line)}
+              onToggleSaved={() => onToggleSaved(line)}
+              saved={isSaved(line)}
+              savedWords={savedWords}
+              selectedWord={index === activeIndex ? selectedWord : null}
+            />
+          ))}
+          {waiting
+            ? SKELETON_WIDTHS.map((width) => (
+                <li
+                  aria-hidden="true"
+                  className="flex min-h-13 items-center gap-3 px-2 motion-safe:animate-pulse"
+                  key={width}
+                >
+                  <span className="h-2.5 w-7 rounded-sm bg-surface-tertiary" />
+                  <span
+                    className={`h-4 rounded-sm bg-surface-tertiary ${width}`}
+                  />
+                </li>
+              ))
+            : null}
+        </ol>
+      </div>
+    </div>
   )
 }
