@@ -124,6 +124,7 @@ const MAX_CACHED_CHATS = 20
 // Stable empty default for `noteEntryIds` so omitting the prop doesn't create a
 // fresh array each render (which would churn the `sendMessage` useCallback).
 const EMPTY_NOTE_ENTRY_IDS: string[] = []
+const EMPTY_MESSAGES: UIMessage[] = []
 
 const chatMessageCache = new Map<string, UIMessage[]>()
 
@@ -193,7 +194,7 @@ function uiMessageToKnowledgeMessage(
 export function useKnowledgeChat(config: KnowledgeChatConfig) {
   const {
     chatId,
-    initialMessages = [],
+    initialMessages,
     provider,
     apiKey,
     baseUrl,
@@ -303,12 +304,28 @@ export function useKnowledgeChat(config: KnowledgeChatConfig) {
     addToolApprovalResponse
   } = useChat({
     id: serverChatId,
-    messages: initialMessages ?? [],
+    // Read once per chat ID: useChat builds a new, separate chat whenever the
+    // ID changes, so messages set on the previous one don't carry over.
+    messages:
+      initialMessages ?? getCachedMessages(serverChatId) ?? EMPTY_MESSAGES,
     transport,
     sendAutomaticallyWhen: ({ messages }) =>
       hasApprovalResponse(messages) ||
       lastAssistantMessageIsCompleteWithToolCalls({ messages })
   })
+
+  // Async work must write to the chat on screen when it finishes, not to the
+  // one that was there when it started.
+  const currentChatRef = useRef({
+    requestedChatId: chatId,
+    activeChatId: serverChatId,
+    setUIMessages
+  })
+  currentChatRef.current = {
+    requestedChatId: chatId,
+    activeChatId: serverChatId,
+    setUIMessages
+  }
 
   // Convert UIMessages to KnowledgeChatMessages for UI
   const messages = useMemo<KnowledgeChatMessage[]>(() => {
@@ -373,9 +390,23 @@ export function useKnowledgeChat(config: KnowledgeChatConfig) {
 
   // Clear all messages (for new chat)
   const clearMessages = useCallback(() => {
-    setUIMessages([])
+    currentChatRef.current.setUIMessages([])
     mentionTitlesMapRef.current.clear()
-  }, [setUIMessages])
+  }, [])
+
+  // Show cached messages for a chat, switching to it first if needed
+  const showCachedMessages = useCallback(
+    (targetChatId: string, cached: UIMessage[]) => {
+      const current = currentChatRef.current
+      if (current.activeChatId === targetChatId) {
+        current.setUIMessages(cached)
+        return
+      }
+      // The new chat reads the cache when it is created
+      setServerChatId(targetChatId)
+    },
+    []
+  )
 
   // Reset for new chat
   const resetChat = useCallback(
@@ -392,13 +423,12 @@ export function useKnowledgeChat(config: KnowledgeChatConfig) {
     (targetChatId: string): boolean => {
       const cached = getCachedMessages(targetChatId)
       if (cached) {
-        setUIMessages(cached)
-        setServerChatId(targetChatId)
+        showCachedMessages(targetChatId, cached)
         return true
       }
       return false
     },
-    [setUIMessages]
+    [showCachedMessages]
   )
 
   // Load messages from server for a given chat (writes to cache on success)
@@ -418,8 +448,10 @@ export function useKnowledgeChat(config: KnowledgeChatConfig) {
 
       if (!response.ok) {
         if (response.status === 404) {
-          clearMessages()
           clearCachedMessages(targetChatId)
+          if (currentChatRef.current.requestedChatId === targetChatId) {
+            clearMessages()
+          }
           return
         }
         throw new Error(`Failed to load chat: ${response.status}`)
@@ -431,14 +463,17 @@ export function useKnowledgeChat(config: KnowledgeChatConfig) {
         messages: UIMessage[]
       }
 
-      setUIMessages(data.messages)
-      setServerChatId(data.chatId)
       setCachedMessages(targetChatId, data.messages)
       if (data.title.trim()) {
         resolvedTitleChatIdsRef.current.add(targetChatId)
       }
+
+      // The user may have opened another chat while this one was loading
+      if (currentChatRef.current.requestedChatId === targetChatId) {
+        showCachedMessages(targetChatId, data.messages)
+      }
     },
-    [clearMessages, setUIMessages]
+    [clearMessages, showCachedMessages]
   )
 
   const generateChatTitleIfNeeded = useCallback(
