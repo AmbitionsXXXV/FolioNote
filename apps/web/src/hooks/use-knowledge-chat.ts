@@ -21,7 +21,14 @@ import {
   lastAssistantMessageIsCompleteWithToolCalls
 } from "ai"
 import type { FileUIPart } from "ai"
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState
+} from "react"
 
 import { getServerUrl } from "@/utils/api-environment"
 
@@ -124,6 +131,7 @@ const MAX_CACHED_CHATS = 20
 // Stable empty default for `noteEntryIds` so omitting the prop doesn't create a
 // fresh array each render (which would churn the `sendMessage` useCallback).
 const EMPTY_NOTE_ENTRY_IDS: string[] = []
+const EMPTY_MESSAGES: UIMessage[] = []
 
 const chatMessageCache = new Map<string, UIMessage[]>()
 
@@ -193,7 +201,7 @@ function uiMessageToKnowledgeMessage(
 export function useKnowledgeChat(config: KnowledgeChatConfig) {
   const {
     chatId,
-    initialMessages = [],
+    initialMessages,
     provider,
     apiKey,
     baseUrl,
@@ -235,6 +243,8 @@ export function useKnowledgeChat(config: KnowledgeChatConfig) {
   // State for last chatId returned from server
   const [serverChatId, setServerChatId] = useState<string>(chatId)
   const [isCompacting, setIsCompacting] = useState(false)
+  const [loadingChatId, setLoadingChatId] = useState<string | null>(null)
+  const latestLoadIdRef = useRef(0)
   const previousStatusRef = useRef<
     "submitted" | "streaming" | "ready" | "error"
   >("ready")
@@ -303,12 +313,28 @@ export function useKnowledgeChat(config: KnowledgeChatConfig) {
     addToolApprovalResponse
   } = useChat({
     id: serverChatId,
-    messages: initialMessages ?? [],
+    // Read once per chat ID: useChat builds a new, separate chat whenever the
+    // ID changes, so messages set on the previous one don't carry over.
+    messages:
+      initialMessages ?? getCachedMessages(serverChatId) ?? EMPTY_MESSAGES,
     transport,
     sendAutomaticallyWhen: ({ messages }) =>
       hasApprovalResponse(messages) ||
       lastAssistantMessageIsCompleteWithToolCalls({ messages })
   })
+
+  // Async work must write to the chat on screen when it finishes, not to the
+  // one that was there when it started.
+  const currentChatRef = useRef({
+    requestedChatId: chatId,
+    activeChatId: serverChatId,
+    setUIMessages
+  })
+  currentChatRef.current = {
+    requestedChatId: chatId,
+    activeChatId: serverChatId,
+    setUIMessages
+  }
 
   // Convert UIMessages to KnowledgeChatMessages for UI
   const messages = useMemo<KnowledgeChatMessage[]>(() => {
@@ -337,7 +363,7 @@ export function useKnowledgeChat(config: KnowledgeChatConfig) {
   const isStreaming = status === "streaming"
   const isLoading = status === "submitted" || status === "streaming"
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (chatId && chatId !== serverChatId) {
       setServerChatId(chatId)
     }
@@ -373,9 +399,23 @@ export function useKnowledgeChat(config: KnowledgeChatConfig) {
 
   // Clear all messages (for new chat)
   const clearMessages = useCallback(() => {
-    setUIMessages([])
+    currentChatRef.current.setUIMessages([])
     mentionTitlesMapRef.current.clear()
-  }, [setUIMessages])
+  }, [])
+
+  // Show cached messages for a chat, switching to it first if needed
+  const showCachedMessages = useCallback(
+    (targetChatId: string, cached: UIMessage[]) => {
+      const current = currentChatRef.current
+      if (current.activeChatId === targetChatId) {
+        current.setUIMessages(cached)
+        return
+      }
+      // The new chat reads the cache when it is created
+      setServerChatId(targetChatId)
+    },
+    []
+  )
 
   // Reset for new chat
   const resetChat = useCallback(
@@ -392,13 +432,12 @@ export function useKnowledgeChat(config: KnowledgeChatConfig) {
     (targetChatId: string): boolean => {
       const cached = getCachedMessages(targetChatId)
       if (cached) {
-        setUIMessages(cached)
-        setServerChatId(targetChatId)
+        showCachedMessages(targetChatId, cached)
         return true
       }
       return false
     },
-    [setUIMessages]
+    [showCachedMessages]
   )
 
   // Load messages from server for a given chat (writes to cache on success)
@@ -409,36 +448,60 @@ export function useKnowledgeChat(config: KnowledgeChatConfig) {
         return
       }
 
-      const response = await fetch(
-        `${getServerUrl()}/api/ai/chat/${targetChatId}`,
-        {
-          credentials: "include"
-        }
-      )
+      latestLoadIdRef.current += 1
+      const loadId = latestLoadIdRef.current
+      setLoadingChatId(targetChatId)
 
-      if (!response.ok) {
-        if (response.status === 404) {
-          clearMessages()
-          clearCachedMessages(targetChatId)
+      try {
+        const response = await fetch(
+          `${getServerUrl()}/api/ai/chat/${targetChatId}`,
+          {
+            credentials: "include"
+          }
+        )
+
+        // A newer load is responsible for the page now
+        if (latestLoadIdRef.current !== loadId) {
           return
         }
-        throw new Error(`Failed to load chat: ${response.status}`)
-      }
 
-      const data = (await response.json()) as {
-        chatId: string
-        title: string
-        messages: UIMessage[]
-      }
+        if (!response.ok) {
+          if (response.status === 404) {
+            clearCachedMessages(targetChatId)
+            if (currentChatRef.current.requestedChatId === targetChatId) {
+              clearMessages()
+            }
+            return
+          }
+          throw new Error(`Failed to load chat: ${response.status}`)
+        }
 
-      setUIMessages(data.messages)
-      setServerChatId(data.chatId)
-      setCachedMessages(targetChatId, data.messages)
-      if (data.title.trim()) {
-        resolvedTitleChatIdsRef.current.add(targetChatId)
+        const data = (await response.json()) as {
+          chatId: string
+          title: string
+          messages: UIMessage[]
+        }
+
+        if (latestLoadIdRef.current !== loadId) {
+          return
+        }
+
+        setCachedMessages(targetChatId, data.messages)
+        if (data.title.trim()) {
+          resolvedTitleChatIdsRef.current.add(targetChatId)
+        }
+
+        // The user may have opened another chat while this one was loading
+        if (currentChatRef.current.requestedChatId === targetChatId) {
+          showCachedMessages(targetChatId, data.messages)
+        }
+      } finally {
+        if (latestLoadIdRef.current === loadId) {
+          setLoadingChatId(null)
+        }
       }
     },
-    [clearMessages, setUIMessages]
+    [clearMessages, showCachedMessages]
   )
 
   const generateChatTitleIfNeeded = useCallback(
@@ -578,6 +641,7 @@ export function useKnowledgeChat(config: KnowledgeChatConfig) {
     error,
     chatId: serverChatId,
     isCompacting,
+    isLoadingMessages: loadingChatId !== null && loadingChatId === chatId,
 
     // Actions
     sendMessage,

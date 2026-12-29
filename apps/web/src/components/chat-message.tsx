@@ -321,8 +321,10 @@ export type MessageResponseProps = ComponentProps<typeof Streamdown>
 export const MessageResponse = memo(
   ({ className, ...props }: MessageResponseProps) => (
     <Streamdown
+      // Streamdown paints code and hover backgrounds with bg-muted, but our
+      // --muted is a text colour, so give it a surface colour in here.
       className={cn(
-        "size-full [&>*:first-child]:mt-0 [&>*:last-child]:mb-0",
+        "size-full [--muted:var(--surface-secondary)] [&>*:first-child]:mt-0 [&>*:last-child]:mb-0",
         className
       )}
       plugins={{ code, mermaid, math, cjk }}
