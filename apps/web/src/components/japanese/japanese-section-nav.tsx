@@ -11,6 +11,7 @@ const SECTIONS = [
     labelKey: "japanese.sections.listening",
     fuzzy: true
   },
+  { to: "/japanese/saved", labelKey: "japanese.saved.title", fuzzy: true },
   { to: "/japanese/library", labelKey: "japanese.library.title", fuzzy: true },
   {
     to: "/japanese/practice/exam",
@@ -19,7 +20,7 @@ const SECTIONS = [
   }
 ] as const
 
-/** Pill links between the hub's real destinations: Search · Reading · Listening · Library · Practice. */
+/** Pill links between the hub's real destinations: Search · Reading · Listening · Saved · Library · Practice. */
 export function JapaneseSectionNav() {
   const { t } = useTranslation()
   const matchRoute = useMatchRoute()

@@ -47,6 +47,8 @@ import { Route as AppJapanesePracticeExamRouteImport } from './routes/_app/japan
 import { Route as AppJapanesePracticeVocabRouteImport } from './routes/_app/japanese/practice/vocab'
 import { Route as AppJapaneseReadIndexRouteImport } from './routes/_app/japanese/read/index'
 import { Route as AppJapaneseReadArticleIdRouteImport } from './routes/_app/japanese/read/$articleId'
+import { Route as AppJapaneseSavedIndexRouteImport } from './routes/_app/japanese/saved/index'
+import { Route as AppJapaneseSavedPassageIdRouteImport } from './routes/_app/japanese/saved/$passageId'
 import { Route as AppJapaneseWordIdRouteImport } from './routes/_app/japanese/word/$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -242,6 +244,17 @@ const AppJapaneseReadArticleIdRoute =
     path: '/read/$articleId',
     getParentRoute: () => AppJapaneseRoute,
   } as any)
+const AppJapaneseSavedIndexRoute = AppJapaneseSavedIndexRouteImport.update({
+  id: '/saved/',
+  path: '/saved/',
+  getParentRoute: () => AppJapaneseRoute,
+} as any)
+const AppJapaneseSavedPassageIdRoute =
+  AppJapaneseSavedPassageIdRouteImport.update({
+    id: '/saved/$passageId',
+    path: '/saved/$passageId',
+    getParentRoute: () => AppJapaneseRoute,
+  } as any)
 const AppJapaneseWordIdRoute = AppJapaneseWordIdRouteImport.update({
   id: '/word/$id',
   path: '/word/$id',
@@ -284,9 +297,11 @@ export interface FileRoutesByFullPath {
   '/japanese/practice/exam': typeof AppJapanesePracticeExamRoute
   '/japanese/practice/vocab': typeof AppJapanesePracticeVocabRoute
   '/japanese/read/$articleId': typeof AppJapaneseReadArticleIdRoute
+  '/japanese/saved/$passageId': typeof AppJapaneseSavedPassageIdRoute
   '/japanese/word/$id': typeof AppJapaneseWordIdRoute
   '/japanese/listen/': typeof AppJapaneseListenIndexRoute
   '/japanese/read/': typeof AppJapaneseReadIndexRoute
+  '/japanese/saved/': typeof AppJapaneseSavedIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -323,9 +338,11 @@ export interface FileRoutesByTo {
   '/japanese/practice/exam': typeof AppJapanesePracticeExamRoute
   '/japanese/practice/vocab': typeof AppJapanesePracticeVocabRoute
   '/japanese/read/$articleId': typeof AppJapaneseReadArticleIdRoute
+  '/japanese/saved/$passageId': typeof AppJapaneseSavedPassageIdRoute
   '/japanese/word/$id': typeof AppJapaneseWordIdRoute
   '/japanese/listen': typeof AppJapaneseListenIndexRoute
   '/japanese/read': typeof AppJapaneseReadIndexRoute
+  '/japanese/saved': typeof AppJapaneseSavedIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -365,9 +382,11 @@ export interface FileRoutesById {
   '/_app/japanese/practice/exam': typeof AppJapanesePracticeExamRoute
   '/_app/japanese/practice/vocab': typeof AppJapanesePracticeVocabRoute
   '/_app/japanese/read/$articleId': typeof AppJapaneseReadArticleIdRoute
+  '/_app/japanese/saved/$passageId': typeof AppJapaneseSavedPassageIdRoute
   '/_app/japanese/word/$id': typeof AppJapaneseWordIdRoute
   '/_app/japanese/listen/': typeof AppJapaneseListenIndexRoute
   '/_app/japanese/read/': typeof AppJapaneseReadIndexRoute
+  '/_app/japanese/saved/': typeof AppJapaneseSavedIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -407,9 +426,11 @@ export interface FileRouteTypes {
     | '/japanese/practice/exam'
     | '/japanese/practice/vocab'
     | '/japanese/read/$articleId'
+    | '/japanese/saved/$passageId'
     | '/japanese/word/$id'
     | '/japanese/listen/'
     | '/japanese/read/'
+    | '/japanese/saved/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -446,9 +467,11 @@ export interface FileRouteTypes {
     | '/japanese/practice/exam'
     | '/japanese/practice/vocab'
     | '/japanese/read/$articleId'
+    | '/japanese/saved/$passageId'
     | '/japanese/word/$id'
     | '/japanese/listen'
     | '/japanese/read'
+    | '/japanese/saved'
   id:
     | '__root__'
     | '/'
@@ -487,9 +510,11 @@ export interface FileRouteTypes {
     | '/_app/japanese/practice/exam'
     | '/_app/japanese/practice/vocab'
     | '/_app/japanese/read/$articleId'
+    | '/_app/japanese/saved/$passageId'
     | '/_app/japanese/word/$id'
     | '/_app/japanese/listen/'
     | '/_app/japanese/read/'
+    | '/_app/japanese/saved/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -772,6 +797,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppJapaneseReadArticleIdRouteImport
       parentRoute: typeof AppJapaneseRoute
     }
+    '/_app/japanese/saved/': {
+      id: '/_app/japanese/saved/'
+      path: '/saved'
+      fullPath: '/japanese/saved/'
+      preLoaderRoute: typeof AppJapaneseSavedIndexRouteImport
+      parentRoute: typeof AppJapaneseRoute
+    }
+    '/_app/japanese/saved/$passageId': {
+      id: '/_app/japanese/saved/$passageId'
+      path: '/saved/$passageId'
+      fullPath: '/japanese/saved/$passageId'
+      preLoaderRoute: typeof AppJapaneseSavedPassageIdRouteImport
+      parentRoute: typeof AppJapaneseRoute
+    }
     '/_app/japanese/word/$id': {
       id: '/_app/japanese/word/$id'
       path: '/word/$id'
@@ -791,9 +830,11 @@ interface AppJapaneseRouteChildren {
   AppJapanesePracticeExamRoute: typeof AppJapanesePracticeExamRoute
   AppJapanesePracticeVocabRoute: typeof AppJapanesePracticeVocabRoute
   AppJapaneseReadArticleIdRoute: typeof AppJapaneseReadArticleIdRoute
+  AppJapaneseSavedPassageIdRoute: typeof AppJapaneseSavedPassageIdRoute
   AppJapaneseWordIdRoute: typeof AppJapaneseWordIdRoute
   AppJapaneseListenIndexRoute: typeof AppJapaneseListenIndexRoute
   AppJapaneseReadIndexRoute: typeof AppJapaneseReadIndexRoute
+  AppJapaneseSavedIndexRoute: typeof AppJapaneseSavedIndexRoute
 }
 
 const AppJapaneseRouteChildren: AppJapaneseRouteChildren = {
@@ -805,9 +846,11 @@ const AppJapaneseRouteChildren: AppJapaneseRouteChildren = {
   AppJapanesePracticeExamRoute: AppJapanesePracticeExamRoute,
   AppJapanesePracticeVocabRoute: AppJapanesePracticeVocabRoute,
   AppJapaneseReadArticleIdRoute: AppJapaneseReadArticleIdRoute,
+  AppJapaneseSavedPassageIdRoute: AppJapaneseSavedPassageIdRoute,
   AppJapaneseWordIdRoute: AppJapaneseWordIdRoute,
   AppJapaneseListenIndexRoute: AppJapaneseListenIndexRoute,
   AppJapaneseReadIndexRoute: AppJapaneseReadIndexRoute,
+  AppJapaneseSavedIndexRoute: AppJapaneseSavedIndexRoute,
 }
 
 const AppJapaneseRouteWithChildren = AppJapaneseRoute._addFileChildren(

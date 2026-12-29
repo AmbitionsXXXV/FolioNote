@@ -884,6 +884,33 @@
         "finish": "完了",
         "moreNew": "新しい単語をあと 5 語"
       }
+    },
+    "saved": {
+      "title": "保存",
+      "tabs": {
+        "whole": "全編",
+        "dialogue": "会話",
+        "line": "文",
+        "word": "単語"
+      },
+      "lineCount": "{{count}} 文",
+      "covered": "保存済み {{time}}",
+      "empty": "まだ保存したものがありません",
+      "loadFailed": "読み込めませんでした",
+      "notFound": "この保存は見つかりません",
+      "back": "保存一覧に戻る",
+      "furigana": "ふりがな",
+      "translation": "翻訳",
+      "openSource": "元のページを開く",
+      "display": "表示設定",
+      "search": "テキストを検索",
+      "noMatch": "見つかりませんでした",
+      "remove": "保存を取り消す",
+      "removeTitle": "保存を取り消しますか？",
+      "removeDescription": "保存したテキストは、ほかの端末からも削除されます。",
+      "removedToast": "保存を取り消しました",
+      "removeFailed": "取り消せませんでした。もう一度お試しください。",
+      "listMeta": "リスニングで保存した全編・会話・文"
     }
   },
   "activity": {
