@@ -4,7 +4,7 @@ import {
   activeLineIndex,
   allLines,
   heardRanges,
-  placeLines,
+  placeInVideo,
   replaceChunk
 } from "../src/panel/transcript"
 import type { TranscriptChunk } from "../src/panel/transcript"
@@ -19,7 +19,8 @@ const chunk = (
   start,
   end,
   partial,
-  lines: [{ start, end, text: key }]
+  lines: [{ start, end, text: key }],
+  turns: []
 })
 
 describe("transcript", () => {
@@ -28,9 +29,9 @@ describe("transcript", () => {
       { sample: 0, time: 100 },
       { sample: 64_000, time: 103 }
     ]
-    expect(placeLines({ anchors }, [{ start: 2, end: 4, text: "あ" }])).toEqual(
-      [{ start: 101.5, end: 103, text: "あ" }]
-    )
+    expect(
+      placeInVideo({ anchors }, [{ start: 2, end: 4, text: "あ" }])
+    ).toEqual([{ start: 101.5, end: 103, text: "あ" }])
   })
 
   it("replaces a paused chunk and keeps video order", () => {

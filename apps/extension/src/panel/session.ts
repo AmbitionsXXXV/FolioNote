@@ -10,9 +10,18 @@ import type { TimeRange } from "../shared/timeline"
 import { CloudRecognizer } from "./cloud-recognizer"
 import { LocalRecognizer } from "./recognizer"
 import type { Recognizer, RecognizerStatus } from "./recognizer"
+import type { Turn } from "./speakers"
+import type { RecognizedLine } from "./speech"
 import { getStored, subscribeStored } from "./storage"
-import { allLines, heardRanges, placeLines, replaceChunk } from "./transcript"
+import {
+  allLines,
+  allTurns,
+  heardRanges,
+  placeInVideo,
+  replaceChunk
+} from "./transcript"
 import type { TranscriptChunk, TranscriptLine } from "./transcript"
+import { VoiceListener } from "./voice-listener"
 
 export interface SessionState {
   videoUrl: string
@@ -23,6 +32,7 @@ export interface SessionState {
   paused: boolean
   rate: number
   lines: TranscriptLine[]
+  turns: Turn[]
   /** Stretches of the video that have been recognized. */
   heard: TimeRange[]
   /** Audio is on its way to becoming lines. */
@@ -42,6 +52,7 @@ const INITIAL: SessionState = {
   paused: true,
   rate: 1,
   lines: [],
+  turns: [],
   heard: [],
   recognizing: false,
   recognizer: "off",
@@ -64,6 +75,7 @@ export class Session {
   private readonly listeners = new Set<() => void>()
   private readonly tabId: number
   private recognizer: Recognizer | null = null
+  private readonly voices = new VoiceListener()
   /** What the current recognizer was made from. */
   private service = ""
   private port: chrome.runtime.Port | null = null
@@ -89,8 +101,13 @@ export class Session {
         void this.connectPage()
       }
     })
-    this.useChosenService()
-    subscribeStored(() => this.useChosenService())
+    const applySettings = () => {
+      this.useChosenService()
+      if (getStored("settings").speakers) this.voices.connect()
+      else this.voices.close()
+    }
+    applySettings()
+    subscribeStored(applySettings)
     await this.connectPage()
   }
 
@@ -165,6 +182,7 @@ export class Session {
       captureFailed: false,
       recognizing: false,
       lines: allLines(this.chunks),
+      turns: allTurns(this.chunks),
       heard: heardRanges(this.chunks)
     })
 
@@ -225,8 +243,13 @@ export class Session {
     this.update({ recognizing: true })
     try {
       const { chunk, visit } = next
-      const heard = chunk.silent ? [] : await recognizer.recognize(chunk.pcm)
-      if (visit === this.visit) await this.keep(chunk, visit, heard)
+      const [heard, turns] = chunk.silent
+        ? [[], []]
+        : await Promise.all([
+            recognizer.recognize(chunk.pcm),
+            this.voices.listen(chunk.pcm)
+          ])
+      if (visit === this.visit) await this.keep(chunk, visit, heard, turns)
     } catch (error) {
       console.error("Recognition failed:", error)
       // Not heard after all: playing this part again gets another try.
@@ -240,17 +263,20 @@ export class Session {
   private async keep(
     chunk: AudioChunk,
     visit: string,
-    heard: Parameters<typeof placeLines>[1]
+    heard: RecognizedLine[],
+    turns: Turn[]
   ): Promise<void> {
     this.chunks = replaceChunk(this.chunks, {
       key: `${visit}:${chunk.id}`,
       start: chunk.start,
       end: chunk.end,
       partial: chunk.partial,
-      lines: placeLines(chunk, heard)
+      lines: placeInVideo(chunk, heard),
+      turns: placeInVideo(chunk, turns)
     })
     this.update({
       lines: allLines(this.chunks),
+      turns: allTurns(this.chunks),
       heard: heardRanges(this.chunks)
     })
     await chrome.storage.session.set({ [this.state.videoUrl]: this.chunks })

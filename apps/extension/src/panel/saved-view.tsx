@@ -66,9 +66,13 @@ function WordText({ word }: { word: SavedWord }) {
 
 function passageDetail(passage: SavedPassage): string | null {
   if (passage.kind === "line") return null
-  const speakers = [
-    ...new Set(passage.lines.flatMap((line) => line.speaker ?? []))
-  ].join("、")
+  // Only the first lines stay here once uploaded; half the names would mislead.
+  const isComplete = passage.lines.length === passage.lineCount
+  const speakers = isComplete
+    ? [...new Set(passage.lines.flatMap((line) => line.speaker ?? []))].join(
+        "、"
+      )
+    : ""
   return [speakers, `${passage.lineCount} 句`].filter(Boolean).join(" · ")
 }
 

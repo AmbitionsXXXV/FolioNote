@@ -34,6 +34,7 @@ import type {
   TaskSettings
 } from "./services"
 import { store, useStored } from "./storage"
+import type { Settings } from "./storage"
 import { Icon, IconButton, PageHeader } from "./ui"
 
 type Task = "transcribe" | "translate"
@@ -114,6 +115,31 @@ function Row({
   )
 }
 
+function SettingSwitch({
+  setting,
+  label
+}: {
+  setting: keyof Settings
+  label: string
+}) {
+  return (
+    <Switch
+      className="w-full"
+      isSelected={useStored("settings")[setting]}
+      onChange={(on) =>
+        store("settings", (current) => ({ ...current, [setting]: on }))
+      }
+    >
+      <Switch.Content className="h-12 w-full justify-between">
+        <Label className="text-base font-normal">{label}</Label>
+        <Switch.Control>
+          <Switch.Thumb />
+        </Switch.Control>
+      </Switch.Content>
+    </Switch>
+  )
+}
+
 function ServicePicker({ task, label }: { task: Task; label: string }) {
   const { service } = useStored(task)
   return (
@@ -147,7 +173,6 @@ function MainPage({
   onOpen: (page: SettingsPage) => void
   onClose: () => void
 }) {
-  const settings = useStored("settings")
   const transcribe = useStored("transcribe")
   const translate = useStored("translate")
   const keys = useStored("keys")
@@ -167,20 +192,7 @@ function MainPage({
         />
       </Group>
       <Group title="翻译">
-        <Switch
-          className="w-full"
-          isSelected={settings.translation}
-          onChange={(translation) =>
-            store("settings", (current) => ({ ...current, translation }))
-          }
-        >
-          <Switch.Content className="h-12 w-full justify-between">
-            <Label className="text-base font-normal">显示翻译</Label>
-            <Switch.Control>
-              <Switch.Thumb />
-            </Switch.Control>
-          </Switch.Content>
-        </Switch>
+        <SettingSwitch label="显示翻译" setting="translation" />
         <ServicePicker label="翻译服务" task="translate" />
         <Row
           label="模型"
@@ -195,6 +207,7 @@ function MainPage({
         />
       </Group>
       <Group title="说话人">
+        <SettingSwitch label="区分说话人" setting="speakers" />
         <Row
           label="人物"
           onPress={() => onOpen("names")}

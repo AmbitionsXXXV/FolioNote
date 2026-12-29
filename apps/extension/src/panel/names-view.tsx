@@ -81,6 +81,9 @@ function WordChips({
   )
 }
 
+const forgetVoice = (nameId: string): Promise<void> =>
+  store("voices", ({ [nameId]: _, ...others }) => others)
+
 function NameEditor({
   rule,
   isNew,
@@ -91,6 +94,7 @@ function NameEditor({
   onClose: () => void
 }) {
   const [draft, setDraft] = useState(rule)
+  const hasVoice = (useStored("voices")[rule.id] ?? []).length > 0
   const save = async () => {
     const saved = { ...draft, name: draft.name.trim() }
     await store("names", (names) =>
@@ -102,6 +106,7 @@ function NameEditor({
   }
   const remove = async () => {
     await store("names", (names) => names.filter(({ id }) => id !== rule.id))
+    await forgetVoice(rule.id)
     onClose()
   }
   return (
@@ -130,6 +135,21 @@ function NameEditor({
           onChange={(nicknames) => setDraft({ ...draft, nicknames })}
           words={draft.nicknames}
         />
+        {hasVoice ? (
+          <div className="flex items-center">
+            <p className="flex-1">
+              <span className="mb-2 block text-sm">声音</span>
+              已记住
+            </p>
+            <Button
+              onPress={() => forgetVoice(rule.id)}
+              size="lg"
+              variant="tertiary"
+            >
+              忘记
+            </Button>
+          </div>
+        ) : null}
       </div>
       <footer className="flex shrink-0 gap-2 border-t border-separator p-4">
         {isNew ? null : (

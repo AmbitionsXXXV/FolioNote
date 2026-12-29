@@ -35,7 +35,8 @@ function passageWord(word: Word): NonNullable<PassageLine["words"]>[number] {
 /** The line as it stands now, with its words and furigana. */
 async function passageLine(
   line: TranscriptLine,
-  translation: string | undefined
+  translation: string | undefined,
+  speaker: string | undefined
 ): Promise<PassageLine> {
   const analysis = await analyze(line.text)
   const startMs = milliseconds(line.start)
@@ -43,6 +44,7 @@ async function passageLine(
     startMs,
     endMs: Math.max(startMs, milliseconds(line.end)),
     text: line.text,
+    ...(speaker ? { speaker } : {}),
     ...(translation ? { translation } : {}),
     ...(analysis ? { words: analysis.words.map(passageWord) } : {})
   }
@@ -57,13 +59,14 @@ export async function makePassage(
   source: PassageSource,
   lines: readonly TranscriptLine[],
   translationOf: (line: TranscriptLine) => string | undefined,
+  speakerOf: (line: TranscriptLine) => string | undefined,
   /** Given for a whole piece. */
   whole?: { duration: number; heard: readonly TimeRange[] }
 ): Promise<SavedPassage> {
   const [first] = lines
   if (!first) throw new Error("A passage needs at least one line")
   const content = await Promise.all(
-    lines.map((line) => passageLine(line, translationOf(line)))
+    lines.map((line) => passageLine(line, translationOf(line), speakerOf(line)))
   )
   const severalLines = lines.length === 1 ? "line" : "dialogue"
   return {

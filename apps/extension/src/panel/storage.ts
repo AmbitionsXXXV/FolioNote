@@ -9,6 +9,7 @@ import {
   DEFAULT_TRANSLATE
 } from "./services"
 import type { LocalTranslation, ServiceKeys, TaskSettings } from "./services"
+import type { KnownVoices } from "./speakers"
 
 interface SavedBase {
   id: string
@@ -71,10 +72,14 @@ export interface Settings {
   translation: boolean
   listenFirst: boolean
   pauseEachLine: boolean
+  /** Say who is speaking. Off until checked against lines labelled by ear. */
+  speakers: boolean
 }
 
 interface StoredValues {
   names: NameRule[]
+  /** Kept on this Mac only, like the keys. */
+  voices: KnownVoices
   saved: SavedItem[]
   /** FolioNote ids of passages dropped here but not there yet. */
   removed: string[]
@@ -88,13 +93,15 @@ interface StoredValues {
 
 const INITIAL: StoredValues = {
   names: DEFAULT_NAMES,
+  voices: {},
   saved: [],
   removed: [],
   settings: {
     furigana: true,
     translation: false,
     listenFirst: false,
-    pauseEachLine: false
+    pauseEachLine: false,
+    speakers: false
   },
   transcribe: DEFAULT_TRANSCRIBE,
   translate: DEFAULT_TRANSLATE,

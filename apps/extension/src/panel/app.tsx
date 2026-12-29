@@ -25,12 +25,16 @@ import type { ServiceId } from "./services"
 import type { Session } from "./session"
 import { SettingsView } from "./settings-view"
 import type { SettingsPage } from "./settings-view"
+import { SpeakerSheet } from "./speaker-sheet"
+import { speakersOfLines } from "./speakers"
+import type { Speaker } from "./speakers"
 import { dropSaved, findSavedLine, useStored } from "./storage"
 import type { SavedItem, SavedPassage, SavedWord } from "./storage"
 import { activeLineIndex } from "./transcript"
 import type { TranscriptLine } from "./transcript"
 import { IconButton, Message, PageHeader } from "./ui"
 import { translationOf, useTranslations } from "./use-translations"
+import { useVoiceGroups } from "./use-voice-groups"
 import { WholeView } from "./whole-view"
 import { WordSheet } from "./word-sheet"
 
@@ -43,6 +47,7 @@ type Tab = (typeof TABS)[number]["id"]
 const PANEL = "flex min-h-0 flex-1 flex-col border-t border-separator p-0"
 
 const NO_LINES: ReadonlySet<number> = new Set()
+const NO_SPEAKERS: ReadonlyMap<number, Speaker> = new Map()
 
 function stopReason(status: RecognizerStatus, service: ServiceId): string {
   const name = SERVICE_NAMES[service]
@@ -58,6 +63,7 @@ export function App({ session }: { session: Session }) {
   const names = useStored("names")
   const saved = useStored("saved")
   const settings = useStored("settings")
+  const voices = useStored("voices")
   const transcribe = useStored("transcribe")
   const [view, setView] = useState<"main" | "search" | "whole" | SettingsPage>(
     "main"
@@ -69,6 +75,7 @@ export function App({ session }: { session: Session }) {
     word: Word
     line: TranscriptLine
   } | null>(null)
+  const [asking, setAsking] = useState<Speaker | null>(null)
 
   /** Where the first and the latest of the chosen lines start. */
   const [pick, setPick] = useState<{ from: number; to: number } | null>(null)
@@ -90,6 +97,16 @@ export function App({ session }: { session: Session }) {
     const correct = nameCorrector(names)
     return state.lines.map((line) => ({ ...line, text: correct(line.text) }))
   }, [names, state.lines])
+
+  const groups = useVoiceGroups(state.turns)
+  const speakers = useMemo(
+    () =>
+      settings.speakers
+        ? speakersOfLines(state.lines, groups, names, voices)
+        : NO_SPEAKERS,
+    [groups, names, settings.speakers, state.lines, voices]
+  )
+  const speakerOf = (line: TranscriptLine) => speakers.get(line.start)?.label
 
   const translations = useTranslations({
     videoUrl: state.videoUrl,
@@ -135,10 +152,15 @@ export function App({ session }: { session: Session }) {
   )
   const savedBaseForms = useMemo(() => new Set(savedWords.keys()), [savedWords])
 
+  const closeSheet = () => {
+    setSelection(null)
+    setAsking(null)
+  }
+
   const playLine = (index: number) => {
     const line = lines[index]
     if (!line) return
-    setSelection(null)
+    closeSheet()
     if (looping) setLoopStart(line.start)
     session.seek(line.start)
   }
@@ -155,11 +177,15 @@ export function App({ session }: { session: Session }) {
   const toggleLine = async (line: TranscriptLine) => {
     const existing = findSavedLine(saved, videoUrl, line.start)
     if (existing) await dropPassage(existing)
-    else await keepPassage(await makePassage(source, [line], translationOf))
+    else
+      await keepPassage(
+        await makePassage(source, [line], translationOf, speakerOf)
+      )
     await sync()
   }
 
   const startPicking = (line: TranscriptLine) => {
+    closeSheet()
     session.send({ type: "pause" })
     setPick({ from: line.start, to: line.start })
   }
@@ -175,7 +201,9 @@ export function App({ session }: { session: Session }) {
   const pickedLines = picked ? lines.slice(picked[0], picked[1] + 1) : []
   const savePicked = async () => {
     setPick(null)
-    await keepPassage(await makePassage(source, pickedLines, translationOf))
+    await keepPassage(
+      await makePassage(source, pickedLines, translationOf, speakerOf)
+    )
     await sync()
   }
 
@@ -184,7 +212,7 @@ export function App({ session }: { session: Session }) {
     setSavingWhole(true)
     try {
       await keepPassage(
-        await makePassage(source, lines, translationOf, {
+        await makePassage(source, lines, translationOf, speakerOf, {
           duration: state.duration,
           heard: state.heard
         })
@@ -223,7 +251,7 @@ export function App({ session }: { session: Session }) {
       onStep={(by) => playLine(Math.max(0, activeIndex + by))}
       onToggleLoop={() => setLoopStart(looping ? null : (start ?? null))}
       onTogglePlay={() => {
-        setSelection(null)
+        closeSheet()
         session.send({ type: state.paused ? "play" : "pause" })
       }}
       paused={state.paused}
@@ -355,6 +383,11 @@ export function App({ session }: { session: Session }) {
   ) : (
     player
   )
+  const footer = asking ? (
+    <SpeakerSheet onClose={closeSheet} speaker={asking} />
+  ) : (
+    bottomBar
+  )
 
   return (
     <>
@@ -362,7 +395,7 @@ export function App({ session }: { session: Session }) {
       <Tabs
         className="min-h-0 flex-1 gap-0"
         onSelectionChange={(key) => {
-          setSelection(null)
+          closeSheet()
           setTab(key as Tab)
         }}
         selectedKey={tab}
@@ -404,7 +437,13 @@ export function App({ session }: { session: Session }) {
               }
               onSelectWord={(word, line) => {
                 session.send({ type: "pause" })
+                setAsking(null)
                 setSelection({ word, line })
+              }}
+              onSelectSpeaker={(speaker) => {
+                session.send({ type: "pause" })
+                setSelection(null)
+                setAsking(speaker)
               }}
               onToggleSaved={(line) => {
                 if (findSavedLine(savedHere, videoUrl, line.start)) {
@@ -414,6 +453,7 @@ export function App({ session }: { session: Session }) {
               revealed={revealed}
               savedWords={savedBaseForms}
               selectedWord={selection?.word ?? null}
+              speakers={speakers}
               translations={translations}
               waiting={waiting}
             />
@@ -445,7 +485,7 @@ export function App({ session }: { session: Session }) {
           word={selection.word}
         />
       ) : (
-        bottomBar
+        footer
       )}
     </>
   )

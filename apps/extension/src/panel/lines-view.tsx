@@ -1,9 +1,10 @@
 import type { Word } from "@folionote/japanese"
-import { useEffect, useLayoutEffect, useRef } from "react"
+import { Fragment, useEffect, useLayoutEffect, useRef } from "react"
 import type { CSSProperties, ReactNode, RefObject } from "react"
 
 import { formatTime } from "./format"
 import { LineText } from "./line-text"
+import type { Speaker } from "./speakers"
 import type { TranscriptLine } from "./transcript"
 import { StarToggle } from "./ui"
 import { useAnalysis } from "./use-analysis"
@@ -223,6 +224,34 @@ function LineRow({
   )
 }
 
+/** Stands above the first line of whoever starts talking. */
+function SpeakerRow({
+  speaker,
+  arrival,
+  onPress
+}: {
+  speaker: Speaker
+  arrival: number | undefined
+  onPress: (() => void) | undefined
+}) {
+  return (
+    <li
+      className={`flex pt-2 pl-10 ${arrival === undefined ? "" : "line-new"}`}
+      data-ready=""
+      style={{ "--order": arrival } as CSSProperties}
+    >
+      <button
+        className={`h-7 rounded-md px-2 text-[13px] font-semibold enabled:hover:bg-default ${speaker.nameId ? "" : "text-accent"}`}
+        disabled={!onPress}
+        onClick={onPress}
+        type="button"
+      >
+        {speaker.label}
+      </button>
+    </li>
+  )
+}
+
 const SKELETON_WIDTHS = ["w-60", "w-44"]
 
 export function LinesView({
@@ -237,11 +266,13 @@ export function LinesView({
   translations,
   savedWords,
   selectedWord,
+  speakers,
   isSaved,
   onPlay,
   onReveal,
   onToggleSaved,
-  onSelectWord
+  onSelectWord,
+  onSelectSpeaker
 }: {
   lines: TranscriptLine[]
   activeIndex: number
@@ -257,11 +288,14 @@ export function LinesView({
   translations: LineTranslations
   savedWords: ReadonlySet<string>
   selectedWord: Word | null
+  /** By the time their line starts. */
+  speakers: ReadonlyMap<number, Speaker>
   isSaved: (line: TranscriptLine) => boolean
   onPlay: (index: number) => void
   onReveal: (line: TranscriptLine) => void
   onToggleSaved: (line: TranscriptLine) => void
   onSelectWord: (word: Word, line: TranscriptLine) => void
+  onSelectSpeaker: (speaker: Speaker) => void
 }) {
   const scroller = useRef<HTMLDivElement>(null)
   const list = useRef<HTMLOListElement>(null)
@@ -298,31 +332,45 @@ export function LinesView({
           className="relative flex flex-col gap-0.5"
           ref={list}
         >
-          {lines.map((line, index) => (
-            <LineRow
-              active={index === activeIndex}
-              arrival={arrivals.get(line.start)}
-              furigana={furigana}
-              hidden={
-                listenFirst &&
-                !picked &&
-                index >= activeIndex &&
-                !revealed.has(line.start)
-              }
-              key={line.start}
-              line={line}
-              marked={index >= firstMarked && index <= lastMarked}
-              onPlay={() => onPlay(index)}
-              onReveal={() => onReveal(line)}
-              onSelectWord={(word) => onSelectWord(word, line)}
-              onToggleSaved={() => onToggleSaved(line)}
-              picking={picked !== null}
-              saved={isSaved(line)}
-              savedWords={savedWords}
-              selectedWord={index === activeIndex ? selectedWord : null}
-              translation={translations(line, index === activeIndex)}
-            />
-          ))}
+          {lines.map((line, index) => {
+            const speaker = speakers.get(line.start)
+            const previous = speakers.get(lines[index - 1]?.start ?? -1)
+            return (
+              <Fragment key={line.start}>
+                {speaker && speaker.label !== previous?.label ? (
+                  <SpeakerRow
+                    arrival={arrivals.get(line.start)}
+                    onPress={
+                      picked ? undefined : () => onSelectSpeaker(speaker)
+                    }
+                    speaker={speaker}
+                  />
+                ) : null}
+                <LineRow
+                  active={index === activeIndex}
+                  arrival={arrivals.get(line.start)}
+                  furigana={furigana}
+                  hidden={
+                    listenFirst &&
+                    !picked &&
+                    index >= activeIndex &&
+                    !revealed.has(line.start)
+                  }
+                  line={line}
+                  marked={index >= firstMarked && index <= lastMarked}
+                  onPlay={() => onPlay(index)}
+                  onReveal={() => onReveal(line)}
+                  onSelectWord={(word) => onSelectWord(word, line)}
+                  onToggleSaved={() => onToggleSaved(line)}
+                  picking={picked !== null}
+                  saved={isSaved(line)}
+                  savedWords={savedWords}
+                  selectedWord={index === activeIndex ? selectedWord : null}
+                  translation={translations(line, index === activeIndex)}
+                />
+              </Fragment>
+            )
+          })}
           {waiting
             ? SKELETON_WIDTHS.map((width) => (
                 <li
