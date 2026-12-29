@@ -159,7 +159,9 @@ export class Translator {
 
   private schedule(): void {
     clearTimeout(this.timer)
-    this.timer = setTimeout(() => void this.work(), SETTLE_MS)
+    this.timer = setTimeout(() => {
+      void this.work()
+    }, SETTLE_MS)
   }
 
   private update(state: TranslatorState): void {

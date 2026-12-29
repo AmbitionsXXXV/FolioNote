@@ -243,9 +243,9 @@ function useCheckedSave(onSaved: () => void) {
         await check()
         await keep()
         onSaved()
-      } catch (caught) {
-        console.error("The check failed:", caught)
-        setError(caught ?? new Error("Unknown"))
+      } catch (error_) {
+        console.error("The check failed:", error_)
+        setError(error_ ?? new Error("Unknown"))
       } finally {
         setBusy(false)
       }

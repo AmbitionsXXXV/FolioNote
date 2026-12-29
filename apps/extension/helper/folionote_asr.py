@@ -6,11 +6,11 @@ memory and nothing is written to disk.
 """
 
 import base64
-import json
 import os
 import re
-import struct
 import sys
+
+from folionote_messages import read_message, write_message
 
 # The model is already on this Mac; never reach for the network.
 os.environ.setdefault("HF_HUB_OFFLINE", "1")
@@ -29,20 +29,6 @@ MADE_UP = {
     "チャンネル登録お願いします",
 }
 PUNCTUATION = re.compile(r"[\s、。．，.,!！?？…]+")
-
-
-def read_message(stream):
-    header = stream.read(4)
-    if len(header) < 4:
-        return None
-    (length,) = struct.unpack("=I", header)
-    return json.loads(stream.read(length))
-
-
-def write_message(stream, message):
-    body = json.dumps(message, ensure_ascii=False).encode()
-    stream.write(struct.pack("=I", len(body)) + body)
-    stream.flush()
 
 
 def is_made_up(segment, samples):
