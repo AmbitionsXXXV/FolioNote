@@ -143,6 +143,19 @@ function StackLayout() {
             title: t("japanese.reading.title")
           }}
         />
+        <Stack.Screen
+          name="japanese/saved/index"
+          options={{
+            ...detailScreenOptions,
+            headerLargeTitle: true,
+            headerLargeTitleShadowVisible: false,
+            title: t("japanese.saved.title")
+          }}
+        />
+        <Stack.Screen
+          name="japanese/saved/[id]"
+          options={{ ...detailScreenOptions, title: "" }}
+        />
         {/* Daily vocabulary: an immersive session plus two system form sheets. */}
         <Stack.Screen
           name="japanese/study"
