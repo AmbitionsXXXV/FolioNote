@@ -1,0 +1,85 @@
+"""Speech recognition for the FolioNote listening extension.
+
+The browser starts this program through native messaging and talks to it over
+stdin/stdout: each message is a 32-bit length followed by JSON. Audio stays in
+memory and nothing is written to disk.
+"""
+
+import base64
+import json
+import os
+import struct
+import sys
+
+# The model is already on this Mac; never reach for the network.
+os.environ.setdefault("HF_HUB_OFFLINE", "1")
+
+MODEL = "mlx-community/whisper-large-v3-turbo"
+SAMPLE_RATE = 16_000
+
+
+def read_message(stream):
+    header = stream.read(4)
+    if len(header) < 4:
+        return None
+    (length,) = struct.unpack("=I", header)
+    return json.loads(stream.read(length))
+
+
+def write_message(stream, message):
+    body = json.dumps(message, ensure_ascii=False).encode()
+    stream.write(struct.pack("=I", len(body)) + body)
+    stream.flush()
+
+
+def transcribe(pcm):
+    import mlx_whisper
+    import numpy as np
+
+    samples = np.frombuffer(pcm, dtype="<i2").astype(np.float32) / 32768
+    result = mlx_whisper.transcribe(
+        samples,
+        path_or_hf_repo=MODEL,
+        language="ja",
+        word_timestamps=True,
+        # Carrying text over made Whisper drop 18 s of speech in the trial.
+        condition_on_previous_text=False,
+        hallucination_silence_threshold=2.0,
+    )
+    lines = []
+    duration = len(samples) / SAMPLE_RATE
+    for segment in result["segments"]:
+        text = segment["text"].strip()
+        start = max(0.0, float(segment["start"]))
+        end = min(duration, float(segment["end"]))
+        if text and end > start:
+            lines.append({"start": start, "end": end, "text": text})
+    return lines
+
+
+def serve(source, sink, recognise=transcribe):
+    while (message := read_message(source)) is not None:
+        reply = {"id": message["id"]}
+        try:
+            reply["lines"] = recognise(base64.b64decode(message["pcm"]))
+        except Exception as error:  # noqa: BLE001 - reported to the panel
+            reply["error"] = f"{type(error).__name__}: {error}"
+        write_message(sink, reply)
+
+
+def main():
+    source, sink = sys.stdin.buffer, sys.stdout.buffer
+    # Libraries that print would corrupt the message stream.
+    sys.stdout = sys.stderr
+    # Loads and warms up the model, so the first line doesn't wait for it.
+    try:
+        transcribe(b"\0\0" * SAMPLE_RATE)
+    except Exception as error:  # noqa: BLE001
+        write_message(sink, {"id": 0, "error": f"{type(error).__name__}: {error}"})
+        return
+    write_message(sink, {"id": 0, "ready": True})
+    serve(source, sink)
+
+
+if __name__ == "__main__":
+    main()

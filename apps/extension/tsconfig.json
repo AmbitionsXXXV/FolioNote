@@ -1,0 +1,10 @@
+{
+  "extends": "@folionote/config/tsconfig.base.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "types": ["chrome", "node", "vite/client"],
+    "noEmit": true
+  },
+  "include": ["src", "__tests__", "vite.config.ts"],
+  "exclude": ["node_modules", "dist"]
+}

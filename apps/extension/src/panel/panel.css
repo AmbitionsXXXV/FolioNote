@@ -1,0 +1,79 @@
+@import "tailwindcss";
+
+/* Values from DESIGN.md; the web app's stylesheet brings all of HeroUI along. */
+@theme inline {
+  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-ja: "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-overlay: var(--overlay);
+  --color-surface-secondary: var(--surface-secondary);
+  --color-surface-tertiary: var(--surface-tertiary);
+  --color-default: var(--default);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-soft-foreground: var(--accent-soft-foreground);
+  --color-border: var(--border);
+  --color-separator: var(--separator);
+  --color-field-border: var(--field-border);
+  --shadow-overlay:
+    0 2px 8px 0 rgba(0, 0, 0, 0.06), 0 -6px 12px 0 rgba(0, 0, 0, 0.03),
+    0 14px 28px 0 rgba(0, 0, 0, 0.08);
+}
+
+:root {
+  color-scheme: light dark;
+  --background: light-dark(#ffffff, #0f0e0d);
+  --foreground: light-dark(#211e19, #f6f2eb);
+  --muted: light-dark(#655d56, #afa79f);
+  --overlay: light-dark(#ffffff, #1a1815);
+  --surface-secondary: light-dark(#f6f2eb, #23201c);
+  --surface-tertiary: light-dark(#efe9df, #2b2823);
+  --default: light-dark(#f3efe8, #2a2723);
+  --accent: light-dark(#b5532f, #c8643e);
+  --accent-hover: light-dark(#be6545, #cf7452);
+  --accent-foreground: #ffffff;
+  --accent-soft: light-dark(rgba(181, 83, 47, 0.15), rgba(200, 100, 62, 0.2));
+  --accent-soft-foreground: light-dark(#86442a, #d88c6e);
+  --border: light-dark(#e7e2da, #2f2b26);
+  --separator: light-dark(#ece7df, #292620);
+  --field-border: light-dark(#e0dad1, #35312b);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+rt {
+  font-size: 10px;
+  font-weight: 400;
+  user-select: none;
+}
+
+.icon-filled path {
+  fill: currentColor;
+}

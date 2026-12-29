@@ -237,6 +237,7 @@ export default defineConfig({
     projects: [
       "./apps/web/vite.config.ts",
       "./apps/server/vite.config.ts",
+      "./apps/extension/vite.config.ts",
       {
         // Vitest v4 compatibility: keep this inline project independent of the root config.
         // Remove to inherit root options, including plugins and setup files.
