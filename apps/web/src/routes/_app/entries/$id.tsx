@@ -934,7 +934,7 @@ function EntryEditPage() {
         <Input
           aria-label={t("entry.title")}
           autoComplete="off"
-          className="mb-4 h-auto border-none bg-transparent py-2 font-display text-2xl font-semibold tracking-tight shadow-none transition-colors placeholder:text-muted-foreground/60 focus-visible:ring-0 disabled:cursor-default disabled:opacity-100 md:text-3xl"
+          className="mb-4 h-auto border-none bg-transparent py-2 font-display text-2xl font-semibold tracking-tight shadow-none transition-colors placeholder:text-muted-foreground/60 focus-visible:ring-0 disabled:cursor-default disabled:opacity-100 md:text-3xl dark:bg-transparent"
           disabled={entry.accessRole !== "owner"}
           onChange={handleTitleChange}
           placeholder={t("entry.title")}

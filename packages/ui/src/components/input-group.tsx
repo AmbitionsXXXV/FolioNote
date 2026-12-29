@@ -145,7 +145,11 @@ function InputGroupTextarea({
 }: React.ComponentProps<"textarea">) {
   return (
     <Textarea
-      className={cn("etc-input-group-textarea flex-1 resize-none", className)}
+      // The group draws the border and dims itself when disabled.
+      className={cn(
+        "etc-input-group-textarea flex-1 resize-none before:hidden has-disabled:opacity-100",
+        className
+      )}
       data-slot="input-group-control"
       {...props}
     />
