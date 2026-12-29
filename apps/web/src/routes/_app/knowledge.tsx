@@ -21,6 +21,7 @@ import {
   Suspense,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState
@@ -754,7 +755,8 @@ function useKnowledgePage() {
 
   useSyncSidebarCollapsed(isHistoryCollapsed)
 
-  useEffect(() => {
+  // Before paint, so a switch never shows an empty chat with a usable input
+  useLayoutEffect(() => {
     if (!selectedChatId) {
       loadedChatIdRef.current = null
       clearMessages()
@@ -1402,7 +1404,7 @@ function KnowledgePage() {
               handleCompactNow={handleCompactNow}
               handleOpenWebSearchPanel={handleOpenWebSearchPanel}
               isCompacting={isCompacting}
-              isLoadingMessages={isLoadingMessages}
+              isLoadingMessages={isLoadingMessages || isSessionsLoading}
               messages={messages}
               sessionContextUsage={sessionContextUsage}
               showWaiting={showWaiting}

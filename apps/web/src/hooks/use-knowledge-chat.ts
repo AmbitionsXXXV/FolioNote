@@ -21,7 +21,14 @@ import {
   lastAssistantMessageIsCompleteWithToolCalls
 } from "ai"
 import type { FileUIPart } from "ai"
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState
+} from "react"
 
 import { getServerUrl } from "@/utils/api-environment"
 
@@ -356,7 +363,7 @@ export function useKnowledgeChat(config: KnowledgeChatConfig) {
   const isStreaming = status === "streaming"
   const isLoading = status === "submitted" || status === "streaming"
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (chatId && chatId !== serverChatId) {
       setServerChatId(chatId)
     }
