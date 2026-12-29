@@ -40,7 +40,9 @@ async function findMeaning(
     sameWord[0] ??
     words.find((word) => word.reading === query)
   if (!match) return null
-  const meanings = match.meaningsZh?.length ? match.meaningsZh : match.meaningsEn
+  const meanings = match.meaningsZh?.length
+    ? match.meaningsZh
+    : match.meaningsEn
   return meanings.slice(0, MAX_MEANINGS).join("；") || null
 }
 

@@ -16,6 +16,11 @@ os.environ.setdefault("HF_HUB_OFFLINE", "1")
 
 MODEL = "mlx-community/whisper-large-v3-turbo"
 SAMPLE_RATE = 16_000
+# Quieter than any speech; about -55 dBFS.
+SILENCE_RMS = 0.0018
+# What Whisper makes up when nobody speaks: sign-offs from online videos.
+MADE_UP = ("ご視聴ありがとうございました", "ご清聴ありがとうございました", "チャンネル登録")
+MADE_UP_NO_SPEECH = 0.3
 
 
 def read_message(stream):
@@ -30,6 +35,16 @@ def write_message(stream, message):
     body = json.dumps(message, ensure_ascii=False).encode()
     stream.write(struct.pack("=I", len(body)) + body)
     stream.flush()
+
+
+def is_made_up(segment, samples):
+    start, end = (int(segment[key] * SAMPLE_RATE) for key in ("start", "end"))
+    part = samples[max(0, start) : max(0, end)]
+    if len(part) and float((part**2).mean()) ** 0.5 < SILENCE_RMS:
+        return True
+    return segment.get("no_speech_prob", 0) > MADE_UP_NO_SPEECH and any(
+        phrase in segment["text"] for phrase in MADE_UP
+    )
 
 
 def transcribe(pcm):
@@ -52,7 +67,7 @@ def transcribe(pcm):
         text = segment["text"].strip()
         start = max(0.0, float(segment["start"]))
         end = min(duration, float(segment["end"]))
-        if text and end > start:
+        if text and end > start and not is_made_up(segment, samples):
             lines.append({"start": start, "end": end, "text": text})
     return lines
 

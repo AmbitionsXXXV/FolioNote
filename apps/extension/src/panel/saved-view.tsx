@@ -65,7 +65,7 @@ export function SavedView({
   onRemove: (item: SavedItem) => void
 }) {
   if (items.length === 0) return <Message text="这一集还没存过" />
-  const byTime = [...items].sort((a, b) => a.time - b.time)
+  const byTime = items.toSorted((a, b) => a.time - b.time)
   const words = byTime.filter((item): item is SavedWord => item.kind === "word")
   const lines = byTime.filter((item): item is SavedLine => item.kind === "line")
   return (

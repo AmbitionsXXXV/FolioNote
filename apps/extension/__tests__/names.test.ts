@@ -28,7 +28,12 @@ describe("nameCorrector", () => {
 
   it("keeps a nickname that contains a variant", () => {
     const rules = [
-      { id: "1", name: "Toru", heardAs: ["トール"], nicknames: ["トールちゃん"] }
+      {
+        id: "1",
+        name: "Toru",
+        heardAs: ["トール"],
+        nicknames: ["トールちゃん"]
+      }
     ]
     expect(nameCorrector(rules)("トールちゃんとトールさん")).toBe(
       "トールちゃんとToruさん"

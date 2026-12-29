@@ -2,6 +2,7 @@ import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 
 import { App } from "./app"
+
 import "./panel.css"
 import { Session } from "./session"
 import { loadStorage } from "./storage"

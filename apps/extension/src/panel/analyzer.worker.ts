@@ -32,7 +32,8 @@ self.addEventListener(
     const { id, text } = event.data
     const reply: AnalyzeReply = { id, analysis: null }
     try {
-      reply.analysis = await (await analyzer).analyze(text)
+      const { analyze } = await analyzer
+      reply.analysis = await analyze(text)
     } catch (error) {
       // The line still shows as plain text; only furigana and lookup are lost.
       console.error("Japanese analysis failed", error)

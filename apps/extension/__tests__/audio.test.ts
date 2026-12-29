@@ -15,7 +15,9 @@ const tone = (samples: number, hz: number, rate: number) =>
   )
 
 const rms = (samples: Float32Array) =>
-  Math.sqrt(samples.reduce((sum, value) => sum + value ** 2, 0) / samples.length)
+  Math.sqrt(
+    samples.reduce((sum, value) => sum + value ** 2, 0) / samples.length
+  )
 
 /** Plays loud and quiet stretches into the chunker, 10 ms at a time. */
 function play(

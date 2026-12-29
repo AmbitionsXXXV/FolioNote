@@ -26,7 +26,9 @@ export function encodePcm(samples: Float32Array): string {
   const bytes = new Uint8Array(pcm.buffer)
   let binary = ""
   for (let start = 0; start < bytes.length; start += BASE64_BLOCK) {
-    binary += String.fromCharCode(...bytes.subarray(start, start + BASE64_BLOCK))
+    binary += String.fromCodePoint(
+      ...bytes.subarray(start, start + BASE64_BLOCK)
+    )
   }
   return btoa(binary)
 }
@@ -105,7 +107,10 @@ export class Chunker {
   }
 
   private endsInPause(): boolean {
-    const threshold = Math.max(SILENCE_FLOOR, this.peak() * SILENCE_SHARE_OF_PEAK)
+    const threshold = Math.max(
+      SILENCE_FLOOR,
+      this.peak() * SILENCE_SHARE_OF_PEAK
+    )
     return this.levels.slice(-PAUSE_FRAMES).every((level) => level < threshold)
   }
 

@@ -37,7 +37,7 @@ export function timeAtSample(
 const JOIN_GAP_SECONDS = 0.05
 
 export function mergeRanges(ranges: readonly TimeRange[]): TimeRange[] {
-  const sorted = [...ranges].sort((a, b) => a.start - b.start)
+  const sorted = ranges.toSorted((a, b) => a.start - b.start)
   const merged: TimeRange[] = []
   for (const range of sorted) {
     const previous = merged.at(-1)

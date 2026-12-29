@@ -9,14 +9,15 @@ const TICK_MS = 30
 const TIME_REPORT_MS = 90
 /** Stop just before the line ends so the next one never starts sounding. */
 const PAUSE_LEAD_SECONDS = 0.06
+/** On a first listen a line can arrive after it was spoken: too late to pause. */
+const PAUSE_LATE_SECONDS = 0.3
 const TITLE_SEPARATOR = /\s*[|｜]\s*/
 
 // Chrome-only APIs that TypeScript's DOM library doesn't describe.
 type CapturableVideo = HTMLVideoElement & { captureStream(): MediaStream }
-declare class MediaStreamTrackProcessor {
-  constructor(init: { track: MediaStreamTrack })
-  readonly readable: ReadableStream<AudioData>
-}
+declare const MediaStreamTrackProcessor: new (init: {
+  track: MediaStreamTrack
+}) => { readonly readable: ReadableStream<AudioData> }
 
 function findVideo(): CapturableVideo | null {
   let largest: HTMLVideoElement | null = null
@@ -57,17 +58,23 @@ class PageSession {
   private stop: LineStop | null = null
   private pausedForStop = false
   private reportedAt = 0
-  private readonly timer: ReturnType<typeof setInterval>
+  private timer: ReturnType<typeof setInterval> | undefined
 
   constructor(port: chrome.runtime.Port) {
     this.port = port
-    port.onMessage.addListener((message: PanelMessage) => this.receive(message))
-    port.onDisconnect.addListener(() => this.close())
+  }
+
+  start(): void {
+    this.port.onMessage.addListener((message: PanelMessage) =>
+      this.receive(message)
+    )
+    this.port.onDisconnect.addListener(() => this.close())
     this.timer = setInterval(() => this.tick(), TICK_MS)
     this.attach(findVideo())
   }
 
   private send(message: PageMessage): void {
+    // eslint-disable-next-line unicorn/require-post-message-target-origin -- a port's postMessage takes no targetOrigin
     this.port.postMessage(message)
   }
 
@@ -212,8 +219,10 @@ class PageSession {
       video.currentTime = stop.start
       return
     }
-    const reachedEnd = video.currentTime >= stop.end - PAUSE_LEAD_SECONDS
-    if (stop.mode === "pause" && reachedEnd && !this.pausedForStop) {
+    const pastEnd = video.currentTime - stop.end
+    const atEnd =
+      pastEnd >= -PAUSE_LEAD_SECONDS && pastEnd <= PAUSE_LATE_SECONDS
+    if (stop.mode === "pause" && atEnd && !this.pausedForStop) {
       // Remembered so that pressing play carries on into the next line.
       this.pausedForStop = true
       video.pause()
@@ -264,6 +273,6 @@ const page = globalThis as typeof globalThis & { folionoteListening?: boolean }
 if (!page.folionoteListening) {
   page.folionoteListening = true
   chrome.runtime.onConnect.addListener((port) => {
-    if (port.name === PANEL_PORT) new PageSession(port)
+    if (port.name === PANEL_PORT) new PageSession(port).start()
   })
 }

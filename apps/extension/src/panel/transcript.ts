@@ -36,12 +36,15 @@ export const replaceChunk = (
   chunks: readonly TranscriptChunk[],
   chunk: TranscriptChunk
 ): TranscriptChunk[] =>
-  [...chunks.filter((existing) => existing.key !== chunk.key), chunk].sort(
-    (a, b) => a.start - b.start
-  )
+  [
+    ...chunks.filter((existing) => existing.key !== chunk.key),
+    chunk
+  ].toSorted((a, b) => a.start - b.start)
 
-export const allLines = (chunks: readonly TranscriptChunk[]): TranscriptLine[] =>
-  chunks.flatMap((chunk) => chunk.lines).sort((a, b) => a.start - b.start)
+export const allLines = (
+  chunks: readonly TranscriptChunk[]
+): TranscriptLine[] =>
+  chunks.flatMap((chunk) => chunk.lines).toSorted((a, b) => a.start - b.start)
 
 /** Stretches that never need recognizing again; partial ones still do. */
 export const heardRanges = (chunks: readonly TranscriptChunk[]): TimeRange[] =>

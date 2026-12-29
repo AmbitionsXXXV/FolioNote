@@ -47,10 +47,9 @@ const escaped = (text: string) => text.replace(REGEX_SPECIAL_CHARS, "\\$&")
  * called out to.
  */
 function variantPattern(variant: string): string {
-  const after =
-    AMBIGUOUS.test(variant)
-      ? `(?=${HONORIFIC}|、)`
-      : `(?=${HONORIFIC}|${PARTICLE}|${BREAK})`
+  const after = AMBIGUOUS.test(variant)
+    ? `(?=${HONORIFIC}|、)`
+    : `(?=${HONORIFIC}|${PARTICLE}|${BREAK})`
   return `${BEFORE}${escaped(variant)}${after}`
 }
 
@@ -68,7 +67,7 @@ export function nameCorrector(
     // First, so a nickname wins over a variant inside it.
     ...nicknames.map(escaped),
     ...[...nameByVariant.keys()]
-      .sort((a, b) => b.length - a.length)
+      .toSorted((a, b) => b.length - a.length)
       .map(variantPattern)
   ]
   if (patterns.length === 0) return (text) => text

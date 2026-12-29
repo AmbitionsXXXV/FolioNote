@@ -28,9 +28,9 @@ describe("transcript", () => {
       { sample: 0, time: 100 },
       { sample: 64_000, time: 103 }
     ]
-    expect(placeLines({ anchors }, [{ start: 2, end: 4, text: "あ" }])).toEqual([
-      { start: 101.5, end: 103, text: "あ" }
-    ])
+    expect(placeLines({ anchors }, [{ start: 2, end: 4, text: "あ" }])).toEqual(
+      [{ start: 101.5, end: 103, text: "あ" }]
+    )
   })
 
   it("replaces a paused chunk and keeps video order", () => {

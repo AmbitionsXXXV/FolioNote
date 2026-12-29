@@ -58,7 +58,9 @@ function extensionFiles(): Plugin {
 }
 
 export default defineConfig(({ mode }) => {
-  const define = { "import.meta.env.VITE_SERVER_URL": JSON.stringify(serverUrl) }
+  const define = {
+    "import.meta.env.VITE_SERVER_URL": JSON.stringify(serverUrl)
+  }
   // chrome.scripting runs content.js as a classic script, so it is built on
   // its own as one file without imports.
   if (mode === "content") {

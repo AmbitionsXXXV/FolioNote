@@ -41,7 +41,10 @@ export class Resampler {
 
   private sampleAt(samples: Float32Array, position: number): number {
     const from = Math.max(0, Math.ceil(position - this.halfWidth))
-    const to = Math.min(samples.length - 1, Math.floor(position + this.halfWidth))
+    const to = Math.min(
+      samples.length - 1,
+      Math.floor(position + this.halfWidth)
+    )
     let sum = 0
     let weight = 0
     for (let index = from; index <= to; index++) {

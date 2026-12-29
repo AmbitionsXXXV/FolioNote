@@ -113,7 +113,7 @@ export function WordSheet({
           <p className="min-h-5 text-sm text-muted" lang="ja">
             {word.reading}
           </p>
-          <h2 className="mt-1 font-ja text-3xl font-semibold" lang="ja">
+          <h2 className="font-ja mt-1 text-3xl font-semibold" lang="ja">
             {word.surface}
           </h2>
           <p className="mt-1 min-h-6">
@@ -124,7 +124,7 @@ export function WordSheet({
         <IconButton icon={Cancel01Icon} label="关闭" onClick={onClose} />
       </div>
       <p
-        className="rounded-lg bg-surface-secondary p-3 font-ja leading-6.5"
+        className="font-ja rounded-lg bg-surface-secondary p-3 leading-6.5"
         lang="ja"
       >
         {line.text}

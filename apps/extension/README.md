@@ -2,7 +2,7 @@
 
 A side panel for listening along to Japanese videos on fan club pages. It is loaded by hand and is not in any extension store.
 
-Speech is recognized on this Mac by `mlx-whisper` while the video plays. The video is never saved. Lines stay in memory until the browser quits; only words and sentences you save are kept, with the page link and time.
+Speech is recognized on this Mac by `mlx-whisper` while the video plays. The video is never saved. Lines stay in memory until the browser quits; only words and sentences you save are kept, with the page link and time. A word you tap is looked up on the FolioNote server.
 
 ## Install
 
