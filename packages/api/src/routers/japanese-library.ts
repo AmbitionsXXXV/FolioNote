@@ -14,7 +14,18 @@ import {
 } from "@folionote/japanese"
 import { createLogger } from "@folionote/log"
 import { ORPCError } from "@orpc/server"
-import { and, asc, desc, eq, gt, inArray, isNull, or, sql } from "drizzle-orm"
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  gt,
+  inArray,
+  isNull,
+  lt,
+  or,
+  sql
+} from "drizzle-orm"
 import { nanoid } from "nanoid"
 import { z } from "zod"
 
@@ -417,10 +428,12 @@ export const japaneseLexiconsRouter = {
       IdInput.extend({
         unit: z.string().trim().max(200).optional(),
         cursor: z.number().int().min(0).optional(),
-        limit: z.number().int().min(1).max(200).default(50)
+        limit: z.number().int().min(1).max(200).default(50),
+        order: z.enum(["oldest", "newest"]).default("oldest")
       })
     )
     .handler(async ({ input, context }) => {
+      const newestFirst = input.order === "newest"
       const lexicon = await ownedLexicon(input.id, context.session.user.id)
       const found = await db
         .select({
@@ -449,10 +462,10 @@ export const japaneseLexiconsRouter = {
               : eq(jpLexiconEntries.unit, input.unit),
             input.cursor === undefined
               ? undefined
-              : gt(jpLexiconEntries.position, input.cursor)
+              : (newestFirst ? lt : gt)(jpLexiconEntries.position, input.cursor)
           )
         )
-        .orderBy(asc(jpLexiconEntries.position))
+        .orderBy((newestFirst ? desc : asc)(jpLexiconEntries.position))
         .limit(input.limit + 1)
       const entries = found
         .slice(0, input.limit)
