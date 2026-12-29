@@ -94,7 +94,7 @@
     "tailwind-variants": "^4.1.0",
     "tailwindcss": "catalog:",
     "uniwind": "^1.14.1",
-    "victory-native": "^44.0.0",
+    "victory-native": "^41.26.0",
     "zod": "catalog:"
   },
   "devDependencies": {
