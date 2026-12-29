@@ -60,7 +60,7 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
       },
       { title: siteConfig.name },
       { name: "description", content: siteConfig.description },
-      { name: "theme-color", content: "#161210" },
+      { name: "theme-color", content: "#0F0E0D" },
       // Open Graph
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: siteConfig.name },

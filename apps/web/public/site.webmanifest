@@ -12,10 +12,16 @@
       "src": "/brand/folionote-icon-512.png",
       "sizes": "512x512",
       "type": "image/png"
+    },
+    {
+      "src": "/brand/folionote-icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ],
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#211E19",
-  "theme_color": "#211E19"
+  "background_color": "#0F0E0D",
+  "theme_color": "#0F0E0D"
 }
