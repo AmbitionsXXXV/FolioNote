@@ -1,0 +1,36 @@
+/* BEGIN HeroUI Pro design system "FolioNote" — base + component overrides.
+   Radius roles stay in radius.css; this block carries the rest of the
+   design system's component rules. Fonts load in apps/web/src/routes/__root.tsx,
+   so the export's @font-face blocks are intentionally not repeated here. */
+@layer base {
+  :where(h1, h2, h3, h4, h5, h6, [role="heading"]) {
+    font-family: var(--font-heading, var(--font-sans, sans-serif));
+  }
+}
+
+@layer components {
+  .button,
+  .toggle-button {
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+
+  .button--outline {
+    background-color: transparent;
+    color: var(--foreground);
+    border: 1px solid var(--border);
+  }
+
+  .card {
+    border: 1px solid var(--border);
+  }
+
+  .input-group__prefix {
+    border-right: none;
+  }
+
+  .input-group__suffix {
+    border-left: none;
+  }
+}
+/* END HeroUI Pro design system "FolioNote" — base + component overrides */

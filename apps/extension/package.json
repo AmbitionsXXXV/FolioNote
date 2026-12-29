@@ -1,0 +1,37 @@
+{
+  "name": "extension",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Chrome side panel for listening along to videos on fan club pages",
+  "type": "module",
+  "scripts": {
+    "build": "vp build && vp build --mode content",
+    "check-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@folionote/api": "workspace:*",
+    "@folionote/japanese": "workspace:*",
+    "@folionote/ui": "workspace:*",
+    "@heroui/react": "^3.2.9",
+    "@heroui/styles": "^3.2.9",
+    "@hugeicons-pro/core-stroke-rounded": "catalog:",
+    "@hugeicons/react": "catalog:",
+    "@orpc/client": "catalog:",
+    "@patdx/kuromoji": "1.0.4",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "devDependencies": {
+    "@folionote/config": "workspace:*",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/chrome": "^0.3.10",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "^6.3.1",
+    "tailwindcss": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}

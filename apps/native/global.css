@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "uniwind";
 @import "heroui-native/styles";
+/* Colors shared with web and the browser extension. */
+@import "./tokens.css";
 
 @source "./node_modules/heroui-native/lib";
 
@@ -52,62 +54,13 @@
 @layer theme {
   :root {
     @variant light {
-      /* BEGIN HeroUI Pro design system "FolioNote" (21f9302b) — light.
-         Synced from get_design_system_export (native-css); mirrors
-         packages/ui/src/styles/index.css. */
-      --background: oklch(100% 0.0001 263.28);
-      --foreground: oklch(23.66% 0.0103 80.6);
-
-      --surface: oklch(100% 0.0001 263.28);
-      --surface-foreground: var(--foreground);
-      --surface-secondary: oklch(96.23% 0.0102 81.79);
-      --surface-secondary-foreground: var(--foreground);
-      --surface-tertiary: oklch(93.6% 0.0148 80.7);
-      --surface-tertiary-foreground: var(--foreground);
-
-      --overlay: oklch(100% 0.0001 263.28);
-      --overlay-foreground: var(--foreground);
-
-      --muted: oklch(48.37% 0.0151 63.63);
-
-      --default: oklch(95.33% 0.0102 81.79);
-      --default-foreground: oklch(23.66% 0.0103 80.6);
-
-      /* Brand accent — terracotta #B5532F, white ink */
-      --accent: oklch(55.94% 0.1369 39.97);
-      --accent-foreground: oklch(100% 0.0001 263.28);
-
-      --field-background: oklch(100% 0.0001 263.28);
-      --field-foreground: oklch(23.66% 0.0103 80.6);
+      /* Where the iPhone app differs from tokens.css */
       --field-placeholder: var(--muted);
-      --field-border: oklch(89.06% 0.0138 78.23);
-
-      --success: oklch(58.01% 0.0965 123.62);
-      --success-foreground: var(--snow);
-      --warning: oklch(66.61% 0.122 41.03);
-      --warning-foreground: var(--snow);
-      --danger: oklch(54.42% 0.1809 1.96);
-      --danger-foreground: oklch(0.99 0.005 90);
-
       --segment: oklch(100% 0.0001 263.28);
       --segment-foreground: var(--foreground);
 
-      --border: oklch(91.45% 0.012 79.76);
-      --separator: oklch(92.97% 0.0119 79.76);
-      --focus: oklch(55.94% 0.1369 39.97);
-      --link: oklch(55.94% 0.1369 39.97);
-
-      --surface-shadow: none;
-      --field-shadow: 0 0 0 0 transparent;
-      /* END HeroUI Pro design system "FolioNote" — light */
-
       /* App aliases: `divider` utilities predate HeroUI's --separator */
       --divider: var(--separator);
-
-      /* Check-in stamps (印章), synced from packages/ui */
-      --stamp: oklch(0.53 0.165 33);
-      --stamp-foreground: oklch(0.96 0.008 75);
-      --freeze: oklch(0.47 0.08 258);
 
       /* Soft chips: selected level, +points badge, rating buttons.
          accent-soft follows the terracotta accent hue (~40). */
@@ -120,57 +73,10 @@
     }
 
     @variant dark {
-      /* BEGIN HeroUI Pro design system "FolioNote" (21f9302b) — dark */
-      --background: oklch(16.45% 0.0027 67.56);
-      --foreground: oklch(96.23% 0.0102 81.79);
-
-      --surface: oklch(21.02% 0.0066 78.16);
-      --surface-foreground: var(--foreground);
-      --surface-secondary: oklch(24.54% 0.0087 75.18);
-      --surface-secondary-foreground: var(--foreground);
-      --surface-tertiary: oklch(27.83% 0.01 80.64);
-      --surface-tertiary-foreground: var(--foreground);
-
-      --overlay: oklch(21.02% 0.0066 78.16);
-      --overlay-foreground: var(--foreground);
-
-      --muted: oklch(73.28% 0.0146 67.53);
-
-      --default: oklch(27.45% 0.0085 75.22);
-      --default-foreground: oklch(96.23% 0.0102 81.79);
-
-      --accent: oklch(61.52% 0.1378 40.82);
-      --accent-foreground: oklch(100% 0.0001 263.28);
-
-      --field-background: oklch(21.02% 0.0066 78.16);
-      --field-foreground: oklch(96.23% 0.0102 81.79);
       --field-placeholder: var(--muted);
-      --field-border: oklch(31.53% 0.0119 78.13);
-
-      --success: oklch(58.01% 0.0965 123.62);
-      --success-foreground: var(--snow);
-      --warning: oklch(66.61% 0.122 41.03);
-      --warning-foreground: var(--snow);
-      --danger: oklch(54.42% 0.1809 1.96);
-      --danger-foreground: oklch(0.96 0.006 90);
-
-      --segment: oklch(39.64% 0.008 39.97);
       --segment-foreground: var(--foreground);
 
-      --border: oklch(29.16% 0.0106 73.48);
-      --separator: oklch(26.98% 0.0116 84.58);
-      --focus: oklch(61.52% 0.1378 40.82);
-      --link: oklch(69.2% 0.1183 42.4);
-
-      --surface-shadow: 0 0 0 0 transparent inset;
-      --field-shadow: 0 0 0 0 transparent inset;
-      /* END HeroUI Pro design system "FolioNote" — dark */
-
       --divider: var(--separator);
-
-      --stamp: oklch(0.66 0.16 33);
-      --stamp-foreground: oklch(0.22 0.02 40);
-      --freeze: oklch(0.72 0.08 258);
 
       --accent-soft: oklch(0.3 0.05 40);
       --accent-soft-foreground: oklch(0.82 0.1 45);
@@ -184,11 +90,11 @@
 
 /* Chart palette from the design system */
 @theme inline static {
-  --color-chart-1: oklch(55.94% 0.1369 39.97);
-  --color-chart-2: oklch(66.61% 0.1201 66.69);
-  --color-chart-3: oklch(59.37% 0.0639 155.46);
-  --color-chart-4: oklch(51.85% 0.0672 256.43);
-  --color-chart-5: oklch(55.81% 0.0466 54.75);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
 }
 
 /* Buttons are capsules on iOS 26; with --radius-3xl pinned to 20px the

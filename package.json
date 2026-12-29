@@ -17,6 +17,7 @@
     "test:server": "vp test --project server",
     "test:api": "vp test packages/api",
     "test:db": "vp test packages/db",
+    "sync-tokens": "node tools/sync-tokens.js",
     "check-keys": "turbo -F @folionote/locales check-keys",
     "dev:native": "turbo -F native dev",
     "dev:web": "turbo -F web dev",

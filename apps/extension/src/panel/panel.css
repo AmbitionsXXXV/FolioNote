@@ -1,0 +1,143 @@
+@import "tailwindcss";
+@import "@heroui/styles";
+/* The same design foundation as the web app. */
+@import "@folionote/ui/styles/tokens.css";
+@import "@folionote/ui/styles/radius.css";
+@import "@folionote/ui/styles/heroui-overrides.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-ja: "Hiragino Sans", "Noto Sans JP", sans-serif;
+}
+
+:root {
+  /* DESIGN.md: fields have a 1px border, HeroUI starts from none. */
+  --field-border-width: 1px;
+  /* SPRING_GENTLE from AGENTS.md (stiffness 220, damping 24, mass 1). */
+  --spring-gentle: linear(
+    0,
+    0.056,
+    0.184,
+    0.338,
+    0.49,
+    0.626,
+    0.739,
+    0.827,
+    0.893,
+    0.941,
+    0.973,
+    0.993,
+    1.005,
+    1.011,
+    1.013,
+    1.013,
+    1.012,
+    1.01,
+    1.008,
+    1.006,
+    1
+  );
+  --spring-gentle-duration: 500ms;
+}
+
+/* Until theme.ts has read the system setting, let the browser pick. */
+html:not(.light, .dark) {
+  color-scheme: light dark;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  /* Chrome shrinks text on extension pages to 75%. */
+  font-size: 1rem;
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+:is(.light, .dark) body {
+  background: var(--background);
+}
+
+/* HeroUI draws its own focus ring; this is for the rows and words. */
+:is(button, [role="button"]):not([data-rac]):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+rt {
+  font-size: 10px;
+  font-weight: 400;
+  user-select: none;
+}
+
+.icon-filled path {
+  fill: currentColor;
+}
+
+.line-highlight {
+  transition: opacity 240ms ease-out;
+}
+
+.line-highlight[data-gliding] {
+  transition:
+    transform var(--spring-gentle-duration) var(--spring-gentle),
+    height var(--spring-gentle-duration) var(--spring-gentle),
+    opacity 240ms ease-out;
+}
+
+/* No empty highlight ahead of a line that is still coming in. */
+:has(> ol > .line-new[aria-current]:not([data-ready])) > .line-highlight {
+  opacity: 0;
+}
+
+.line-text {
+  transition:
+    color 200ms ease-out,
+    filter 240ms ease-out;
+}
+
+/* Kept invisible until its words are known, so furigana never pushes text
+   around while it is being read. */
+.line-new {
+  opacity: 0;
+}
+
+.line-new[data-ready] {
+  animation: line-in var(--spring-gentle-duration) var(--spring-gentle)
+    calc(var(--order) * 45ms) forwards;
+}
+
+@keyframes line-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes line-fade {
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .line-highlight,
+  .line-highlight[data-gliding],
+  .line-text {
+    transition: none;
+  }
+
+  .line-new[data-ready] {
+    animation: line-fade 150ms ease-out forwards;
+  }
+}

@@ -23,6 +23,7 @@ from shapely.geometry import LineString
 ROOT = Path(__file__).resolve().parents[2]
 NATIVE = ROOT / "apps/native/assets"
 WEB = ROOT / "apps/web/public"
+EXTENSION = ROOT / "apps/extension/icons"
 WORDMARK = Path(__file__).with_name("wordmark.svg")
 
 SIZE = 1024
@@ -195,6 +196,14 @@ def write_web():
     write_og_image()
 
 
+def write_extension():
+    EXTENSION.mkdir(exist_ok=True)
+    for size in (16, 32, 48, 128):
+        # Toolbars show the small ones, where the mark needs more of the tile.
+        factor = 1.2 if size < 48 else 1
+        render(tile(factor, 230), size).save(EXTENSION / f"icon-{size}.png", optimize=True)
+
+
 def write_og_image():
     width, height = 1200, 630
     source = WORDMARK.read_text()
@@ -229,3 +238,4 @@ MARK_BOX = mark_box()
 if __name__ == "__main__":
     write_native()
     write_web()
+    write_extension()

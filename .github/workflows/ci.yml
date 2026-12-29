@@ -58,6 +58,9 @@ jobs:
       - name: Lint & format
         run: vp check
 
+      - name: Design tokens match across platforms
+        run: node tools/sync-tokens.js --check
+
       - name: Type check
         run: vp run check-types
 
