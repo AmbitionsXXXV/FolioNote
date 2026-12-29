@@ -27,8 +27,6 @@ import { getServerUrl } from "@/utils/api-environment"
 export interface UseChatSessionsConfig {
   /** Whether to auto-load sessions on mount */
   autoLoad?: boolean
-  /** Auto-create first chat when session list is empty */
-  autoCreateIfEmpty?: boolean
 }
 
 export interface RefreshSessionsOptions {
@@ -77,7 +75,7 @@ function isEmptySession(session: ChatSessionSummary): boolean {
 export function useChatSessions(
   config: UseChatSessionsConfig = {}
 ): UseChatSessionsReturn {
-  const { autoLoad = true, autoCreateIfEmpty = false } = config
+  const { autoLoad = true } = config
 
   const [sessions, setSessions] = useState<ChatSessionSummary[]>([])
   const [selectedChatId, setSelectedChatId] = useState<string | null>(null)
@@ -87,7 +85,6 @@ export function useChatSessions(
   // Track previous chat ID for cleanup on switch
   const previousChatIdRef = useRef<string | null>(null)
   const selectedChatIdRef = useRef<string | null>(null)
-  const hasAutoCreatedInitialChatRef = useRef(false)
   const hasCompletedInitialLoadRef = useRef(false)
 
   const fetchChatSessions = useCallback(async (): Promise<
@@ -127,29 +124,6 @@ export function useChatSessions(
     []
   )
 
-  const createInitialChatAndRefresh = useCallback(async () => {
-    const createResponse = await fetch(`${getServerUrl()}/api/ai/chat`, {
-      method: "POST",
-      credentials: "include",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({})
-    })
-
-    if (!createResponse.ok) {
-      throw new Error(`Failed to create initial chat: ${createResponse.status}`)
-    }
-
-    const createdChat = (await createResponse.json()) as { chatId: string }
-    setSelectedChatId(createdChat.chatId)
-    setLastChatId(createdChat.chatId)
-    previousChatIdRef.current = createdChat.chatId
-
-    const refreshedChats = await fetchChatSessions()
-    setSessions(refreshedChats)
-  }, [fetchChatSessions])
-
   const refreshSessions = useCallback(
     async (options?: RefreshSessionsOptions) => {
       const silent = options?.silent ?? hasCompletedInitialLoadRef.current
@@ -163,19 +137,7 @@ export function useChatSessions(
         startTransition(() => {
           setSessions(chatList)
         })
-        const currentSelectedChatId = selectedChatIdRef.current
-        selectInitialChatIfNeeded(chatList, currentSelectedChatId)
-
-        const shouldCreateInitialChat =
-          autoCreateIfEmpty &&
-          chatList.length === 0 &&
-          !hasAutoCreatedInitialChatRef.current &&
-          !currentSelectedChatId
-
-        if (shouldCreateInitialChat) {
-          hasAutoCreatedInitialChatRef.current = true
-          await createInitialChatAndRefresh()
-        }
+        selectInitialChatIfNeeded(chatList, selectedChatIdRef.current)
       } catch (error) {
         setError(error instanceof Error ? error : new Error("Unknown error"))
       } finally {
@@ -185,12 +147,7 @@ export function useChatSessions(
         }
       }
     },
-    [
-      autoCreateIfEmpty,
-      fetchChatSessions,
-      selectInitialChatIfNeeded,
-      createInitialChatAndRefresh
-    ]
+    [fetchChatSessions, selectInitialChatIfNeeded]
   )
 
   // Check if a session is empty by chatId
@@ -305,7 +262,11 @@ export function useChatSessions(
       setSelectedChatId(newChatId)
       setLastChatId(newChatId)
       startTransition(() => {
-        setSessions((prev) => [optimisticSession, ...prev])
+        // A refresh may have added the new chat already
+        setSessions((prev) => [
+          optimisticSession,
+          ...prev.filter((s) => s.chatId !== newChatId)
+        ])
       })
 
       // Background revalidate — fire and forget

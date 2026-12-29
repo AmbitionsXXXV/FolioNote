@@ -192,7 +192,9 @@ export const ReasoningContent = memo(
       )}
       {...props}
     >
-      <Streamdown>{children}</Streamdown>
+      <Streamdown className="[--muted:var(--surface-secondary)]">
+        {children}
+      </Streamdown>
     </CollapsibleContent>
   )
 )

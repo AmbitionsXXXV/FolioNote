@@ -357,7 +357,10 @@ export function PromptInputAttachment({
               type="button"
               variant="ghost"
             >
-              <HugeiconsIcon icon={MultiplicationSignIcon} />
+              <HugeiconsIcon
+                className="size-2.5"
+                icon={MultiplicationSignIcon}
+              />
               <span className="sr-only">Remove</span>
             </Button>
           </div>

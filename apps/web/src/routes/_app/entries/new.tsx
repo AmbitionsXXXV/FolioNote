@@ -242,7 +242,7 @@ function NewEntryPage() {
           aria-label={t("entry.title")}
           autoComplete="off"
           autoFocus
-          className="mb-4 h-auto border-none bg-transparent py-2 font-display text-2xl font-semibold tracking-tight shadow-none transition-colors placeholder:text-muted-foreground/60 focus-visible:ring-0 md:text-3xl"
+          className="mb-4 h-auto border-none bg-transparent py-2 font-display text-2xl font-semibold tracking-tight shadow-none transition-colors placeholder:text-muted-foreground/60 focus-visible:ring-0 md:text-3xl dark:bg-transparent"
           onChange={(e) => setTitle(e.target.value)}
           placeholder={t("entry.title")}
           spellCheck={false}
