@@ -57,7 +57,7 @@ packages/
 ├── log/              # Logging utilities
 └── utils/            # Shared utilities
 docs/                # Feature and operations documentation
-design/brand/        # Icon sources and platform previews
+design/brand/        # Icon generator and outlined wordmark
 ```
 
 ## Local Development

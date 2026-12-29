@@ -83,10 +83,10 @@ const config: ExpoConfig = {
     [
       "expo-splash-screen",
       {
-        backgroundColor: "#211E19",
+        backgroundColor: "#FFFFFF",
         dark: {
-          backgroundColor: "#211E19",
-          image: "./assets/images/splash-icon.png"
+          backgroundColor: "#0F0E0D",
+          image: "./assets/images/splash-icon-dark.png"
         },
         image: "./assets/images/splash-icon.png",
         imageWidth: 180,
@@ -99,7 +99,7 @@ const config: ExpoConfig = {
     reactCompiler: true
   },
   ios: {
-    icon: "./assets/images/icon.png",
+    icon: "./assets/FolioNote.icon",
     bundleIdentifier: "com.etcetera.folio-note",
     infoPlist: {
       ITSAppUsesNonExemptEncryption: false
@@ -109,7 +109,7 @@ const config: ExpoConfig = {
   },
   android: {
     adaptiveIcon: {
-      backgroundColor: "#211E19",
+      backgroundColor: "#FBF3E8",
       foregroundImage: "./assets/images/android-icon-foreground.png",
       monochromeImage: "./assets/images/android-icon-monochrome.png"
     },

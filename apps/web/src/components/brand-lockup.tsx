@@ -19,7 +19,7 @@ export function BrandLockup({
         alt={iconOnly ? "FolioNote" : ""}
         aria-hidden={iconOnly ? undefined : "true"}
         className={cn("size-8 shrink-0", iconClassName)}
-        src="/brand/folionote-app-icon.png"
+        src="/brand/folionote-mark.svg"
       />
       {!iconOnly && (
         <span
