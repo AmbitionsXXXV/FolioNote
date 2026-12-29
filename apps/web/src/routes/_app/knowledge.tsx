@@ -483,6 +483,7 @@ interface ChatConversationContentProps {
   messages: KnowledgeChatMessage[]
   sessionContextUsage: ReturnType<typeof useSessionContextUsage>
   isCompacting: boolean
+  isLoadingMessages: boolean
   showWaiting: boolean
   thinkingEnabled: boolean
   handleCompactNow: () => void
@@ -496,9 +497,14 @@ function ChatConversationContent(props: ChatConversationContentProps) {
     messages,
     sessionContextUsage,
     isCompacting,
+    isLoadingMessages,
     showWaiting,
     thinkingEnabled
   } = props
+
+  if (messages.length === 0 && isLoadingMessages) {
+    return null
+  }
 
   if (messages.length === 0) {
     return (
@@ -614,6 +620,7 @@ function useKnowledgePage() {
     isStreaming,
     isLoading,
     isCompacting,
+    isLoadingMessages,
     error: chatError,
     sendMessage,
     compactContext,
@@ -965,7 +972,12 @@ function useKnowledgePage() {
     (message: PromptInputMessage) => {
       const trimmedText = message.text.trim()
       const hasFiles = message.files.length > 0
-      if (!(trimmedText || hasFiles) || isPending || !selectedChatId) {
+      if (
+        !(trimmedText || hasFiles) ||
+        isPending ||
+        isLoadingMessages ||
+        !selectedChatId
+      ) {
         return
       }
 
@@ -1000,6 +1012,7 @@ function useKnowledgePage() {
     },
     [
       isPending,
+      isLoadingMessages,
       selectedChatId,
       selectedProvider,
       isImageMode,
@@ -1024,7 +1037,8 @@ function useKnowledgePage() {
     [isPending, messages]
   )
 
-  const isInputDisabled = isPending || !hasApiKey || !selectedChatId
+  const isInputDisabled =
+    isPending || isLoadingMessages || !hasApiKey || !selectedChatId
   const inputPlaceholder = resolveInputPlaceholder(t, hasApiKey, isImageMode)
 
   const contextPopoverDetails = useMemo(
@@ -1055,6 +1069,7 @@ function useKnowledgePage() {
     isHistoryCollapsed,
     isImageMode,
     isInputDisabled,
+    isLoadingMessages,
     isMobileHistoryOpen,
     isPending,
     isSessionsLoading,
@@ -1309,6 +1324,7 @@ function KnowledgePage() {
     isHistoryCollapsed,
     isImageMode,
     isInputDisabled,
+    isLoadingMessages,
     isMobileHistoryOpen,
     isPending,
     isSessionsLoading,
@@ -1386,6 +1402,7 @@ function KnowledgePage() {
               handleCompactNow={handleCompactNow}
               handleOpenWebSearchPanel={handleOpenWebSearchPanel}
               isCompacting={isCompacting}
+              isLoadingMessages={isLoadingMessages}
               messages={messages}
               sessionContextUsage={sessionContextUsage}
               showWaiting={showWaiting}

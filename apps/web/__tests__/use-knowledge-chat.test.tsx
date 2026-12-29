@@ -106,4 +106,39 @@ describe("useKnowledgeChat loading a saved chat", () => {
 
     await waitFor(() => expect(texts(result)).toEqual(["hello a"]))
   })
+
+  it("reports loading until the messages of the open chat arrive", async () => {
+    const { result, rerender } = renderChat()
+
+    rerender({ chatId: "chat-a" })
+    let loading = Promise.resolve()
+    act(() => {
+      loading = result.current.loadMessages("chat-a")
+    })
+    expect(result.current.isLoadingMessages).toBe(true)
+
+    await act(async () => {
+      pending.get("chat-a")?.(chatResponse("chat-a", [message("1", "hello a")]))
+      await loading
+    })
+    expect(result.current.isLoadingMessages).toBe(false)
+  })
+
+  it("uses only the latest load when a chat is loaded twice", async () => {
+    const { result, rerender } = renderChat()
+
+    rerender({ chatId: "chat-a" })
+    const firstLoad = result.current.loadMessages("chat-a")
+    const resolveFirst = pending.get("chat-a")
+    const secondLoad = result.current.loadMessages("chat-a")
+
+    await act(async () => {
+      pending.get("chat-a")?.(chatResponse("chat-a", [message("2", "newer")]))
+      await secondLoad
+      resolveFirst?.(chatResponse("chat-a", [message("1", "older")]))
+      await firstLoad
+    })
+
+    await waitFor(() => expect(texts(result)).toEqual(["newer"]))
+  })
 })

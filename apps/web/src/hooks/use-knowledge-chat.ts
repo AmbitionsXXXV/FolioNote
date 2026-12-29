@@ -236,6 +236,8 @@ export function useKnowledgeChat(config: KnowledgeChatConfig) {
   // State for last chatId returned from server
   const [serverChatId, setServerChatId] = useState<string>(chatId)
   const [isCompacting, setIsCompacting] = useState(false)
+  const [loadingChatId, setLoadingChatId] = useState<string | null>(null)
+  const latestLoadIdRef = useRef(0)
   const previousStatusRef = useRef<
     "submitted" | "streaming" | "ready" | "error"
   >("ready")
@@ -439,38 +441,57 @@ export function useKnowledgeChat(config: KnowledgeChatConfig) {
         return
       }
 
-      const response = await fetch(
-        `${getServerUrl()}/api/ai/chat/${targetChatId}`,
-        {
-          credentials: "include"
-        }
-      )
+      latestLoadIdRef.current += 1
+      const loadId = latestLoadIdRef.current
+      setLoadingChatId(targetChatId)
 
-      if (!response.ok) {
-        if (response.status === 404) {
-          clearCachedMessages(targetChatId)
-          if (currentChatRef.current.requestedChatId === targetChatId) {
-            clearMessages()
+      try {
+        const response = await fetch(
+          `${getServerUrl()}/api/ai/chat/${targetChatId}`,
+          {
+            credentials: "include"
           }
+        )
+
+        // A newer load is responsible for the page now
+        if (latestLoadIdRef.current !== loadId) {
           return
         }
-        throw new Error(`Failed to load chat: ${response.status}`)
-      }
 
-      const data = (await response.json()) as {
-        chatId: string
-        title: string
-        messages: UIMessage[]
-      }
+        if (!response.ok) {
+          if (response.status === 404) {
+            clearCachedMessages(targetChatId)
+            if (currentChatRef.current.requestedChatId === targetChatId) {
+              clearMessages()
+            }
+            return
+          }
+          throw new Error(`Failed to load chat: ${response.status}`)
+        }
 
-      setCachedMessages(targetChatId, data.messages)
-      if (data.title.trim()) {
-        resolvedTitleChatIdsRef.current.add(targetChatId)
-      }
+        const data = (await response.json()) as {
+          chatId: string
+          title: string
+          messages: UIMessage[]
+        }
 
-      // The user may have opened another chat while this one was loading
-      if (currentChatRef.current.requestedChatId === targetChatId) {
-        showCachedMessages(targetChatId, data.messages)
+        if (latestLoadIdRef.current !== loadId) {
+          return
+        }
+
+        setCachedMessages(targetChatId, data.messages)
+        if (data.title.trim()) {
+          resolvedTitleChatIdsRef.current.add(targetChatId)
+        }
+
+        // The user may have opened another chat while this one was loading
+        if (currentChatRef.current.requestedChatId === targetChatId) {
+          showCachedMessages(targetChatId, data.messages)
+        }
+      } finally {
+        if (latestLoadIdRef.current === loadId) {
+          setLoadingChatId(null)
+        }
       }
     },
     [clearMessages, showCachedMessages]
@@ -613,6 +634,7 @@ export function useKnowledgeChat(config: KnowledgeChatConfig) {
     error,
     chatId: serverChatId,
     isCompacting,
+    isLoadingMessages: loadingChatId !== null && loadingChatId === chatId,
 
     // Actions
     sendMessage,
