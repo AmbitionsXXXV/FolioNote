@@ -7,16 +7,21 @@ import { DisplayMenu } from "./display-menu"
 import { removeWord } from "./folionote"
 import { LinesView } from "./lines-view"
 import { nameCorrector } from "./names"
-import { NamesView } from "./names-view"
 import { PlayerBar } from "./player-bar"
+import type { RecognizerStatus } from "./recognizer"
 import { SavedView } from "./saved-view"
 import { SearchView } from "./search-view"
+import { SERVICE_NAMES } from "./services"
+import type { ServiceId } from "./services"
 import type { Session } from "./session"
+import { SettingsView } from "./settings-view"
+import type { SettingsPage } from "./settings-view"
 import { addSaved, dropSaved, findSavedLine, useStored } from "./storage"
 import type { SavedItem, SavedWord } from "./storage"
 import { activeLineIndex } from "./transcript"
 import type { TranscriptLine } from "./transcript"
 import { IconButton, Message } from "./ui"
+import { useTranslations } from "./use-translations"
 import { WordSheet } from "./word-sheet"
 
 const TABS = [
@@ -29,12 +34,22 @@ const PANEL = "flex min-h-0 flex-1 flex-col border-t border-separator p-0"
 
 const NO_LINES: ReadonlySet<number> = new Set()
 
+function stopReason(status: RecognizerStatus, service: ServiceId): string {
+  const name = SERVICE_NAMES[service]
+  if (status === "no-key") return `还没填 ${name} 密钥`
+  if (status === "bad-key") return `${name} 密钥无效`
+  return service === "local"
+    ? "Mac 上的识别程序没有运行"
+    : `${name} 听写没有成功`
+}
+
 export function App({ session }: { session: Session }) {
   const state = useSyncExternalStore(session.subscribe, session.getState)
   const names = useStored("names")
   const saved = useStored("saved")
   const settings = useStored("settings")
-  const [view, setView] = useState<"main" | "search" | "names">("main")
+  const transcribe = useStored("transcribe")
+  const [view, setView] = useState<"main" | "search" | SettingsPage>("main")
   const [tab, setTab] = useState<Tab>("lines")
   const [loopStart, setLoopStart] = useState<number | null>(null)
   const [revealed, setRevealed] = useState(NO_LINES)
@@ -47,6 +62,13 @@ export function App({ session }: { session: Session }) {
     const correct = nameCorrector(names)
     return state.lines.map((line) => ({ ...line, text: correct(line.text) }))
   }, [names, state.lines])
+
+  const translations = useTranslations({
+    videoUrl: state.videoUrl,
+    lines,
+    time: state.time,
+    onOpenSettings: setView
+  })
 
   // While looping, playback can touch the next line before it jumps back, so
   // the looped line stays current until the reader moves on.
@@ -145,7 +167,6 @@ export function App({ session }: { session: Session }) {
     />
   )
 
-  if (view === "names") return <NamesView onClose={() => setView("main")} />
   if (view === "search") {
     return (
       <>
@@ -159,6 +180,17 @@ export function App({ session }: { session: Session }) {
     )
   }
 
+  if (view !== "main") {
+    return (
+      <SettingsView
+        localModels={state.localModels}
+        onClose={() => setView("main")}
+        onOpen={setView}
+        page={view}
+      />
+    )
+  }
+
   const header = (
     <header className="flex h-15 shrink-0 items-center pr-2 pl-4">
       <h1 className="min-w-0 flex-1 truncate font-semibold" lang="ja">
@@ -169,22 +201,36 @@ export function App({ session }: { session: Session }) {
         label="搜索台词"
         onPress={() => setView("search")}
       />
-      <DisplayMenu onOpenNames={() => setView("names")} />
+      <DisplayMenu onOpenSettings={() => setView("settings")} />
     </header>
   )
 
   if (!state.hasVideo) {
     return <Message text="这个页面没有视频" />
   }
-  if (state.recognizer === "off" && lines.length === 0) {
+
+  const { service } = transcribe
+  const keyProblem =
+    state.recognizer === "no-key" || state.recognizer === "bad-key"
+  const stopped =
+    keyProblem || state.recognizer === "off" ? (
+      <Message text={stopReason(state.recognizer, service)}>
+        <Button
+          onPress={() => {
+            if (keyProblem && service !== "local") setView(service)
+            else session.retryRecognizer()
+          }}
+          size="lg"
+        >
+          {keyProblem ? "填密钥" : "重试"}
+        </Button>
+      </Message>
+    ) : null
+  if (stopped && lines.length === 0) {
     return (
       <>
         {header}
-        <Message text="Mac 上的识别程序没有运行">
-          <Button onPress={() => session.retryRecognizer()} size="lg">
-            重试
-          </Button>
-        </Message>
+        {stopped}
       </>
     )
   }
@@ -193,7 +239,7 @@ export function App({ session }: { session: Session }) {
     ? savedWords.get(selection.word.baseForm)
     : undefined
   const waiting =
-    state.recognizer !== "off" &&
+    !stopped &&
     !state.captureFailed &&
     (state.recognizing || lines.length === 0)
 
@@ -243,6 +289,8 @@ export function App({ session }: { session: Session }) {
               revealed={revealed}
               savedWords={savedBaseForms}
               selectedWord={selection?.word ?? null}
+              stopped={stopped}
+              translations={translations}
               waiting={waiting}
             />
           )}

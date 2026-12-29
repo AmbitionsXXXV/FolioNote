@@ -141,3 +141,24 @@ rt {
     animation: line-fade 150ms ease-out forwards;
   }
 }
+
+/* The service picker looks like the tabs above the list. */
+.service-picker {
+  padding: 4px;
+  gap: 0;
+  border-radius: calc(var(--radius) * 2.5);
+  background: var(--default);
+
+  .toggle-button {
+    height: 2rem;
+    background: transparent;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .toggle-button[data-selected="true"] {
+    background: var(--segment);
+    color: var(--segment-foreground);
+    box-shadow: var(--shadow-surface);
+  }
+}

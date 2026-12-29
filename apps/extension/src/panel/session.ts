@@ -6,8 +6,9 @@ import type {
   PanelMessage
 } from "../shared/protocol"
 import { isSupportedUrl } from "../shared/site"
-import { Recognizer } from "./recognizer"
-import type { RecognizerStatus } from "./recognizer"
+import { CloudRecognizer, LocalRecognizer } from "./recognizer"
+import type { Recognizer, RecognizerStatus } from "./recognizer"
+import { getStored, subscribeStored } from "./storage"
 import { allLines, heardRanges, placeLines, replaceChunk } from "./transcript"
 import type { TranscriptChunk, TranscriptLine } from "./transcript"
 
@@ -22,6 +23,8 @@ export interface SessionState {
   /** Audio is on its way to becoming lines. */
   recognizing: boolean
   recognizer: RecognizerStatus
+  /** Whisper models found on this Mac; empty until the program has started. */
+  localModels: string[]
   captureFailed: boolean
 }
 
@@ -35,6 +38,7 @@ const INITIAL: SessionState = {
   lines: [],
   recognizing: false,
   recognizer: "off",
+  localModels: [],
   captureFailed: false
 }
 
@@ -52,7 +56,9 @@ export class Session {
   private state = INITIAL
   private readonly listeners = new Set<() => void>()
   private readonly tabId: number
-  private readonly recognizer: Recognizer
+  private recognizer: Recognizer | null = null
+  /** What the current recognizer was made from. */
+  private service = ""
   private port: chrome.runtime.Port | null = null
   private chunks: TranscriptChunk[] = []
   private visit = ""
@@ -61,10 +67,6 @@ export class Session {
 
   constructor(tabId: number) {
     this.tabId = tabId
-    this.recognizer = new Recognizer(() => {
-      this.update({ recognizer: this.recognizer.status })
-      void this.work()
-    })
   }
 
   readonly getState = (): SessionState => this.state
@@ -80,12 +82,43 @@ export class Session {
         void this.connectPage()
       }
     })
-    this.recognizer.connect()
+    this.useChosenService()
+    subscribeStored(() => this.useChosenService())
     await this.connectPage()
   }
 
   retryRecognizer(): void {
-    this.recognizer.connect()
+    this.recognizer?.connect()
+  }
+
+  /** Starts over with the service from the settings, if that has changed. */
+  private useChosenService(): void {
+    const { service, models } = getStored("transcribe")
+    const model = models[service]
+    const key = service === "local" ? "" : getStored("keys")[service]
+    const chosen = JSON.stringify([service, model, key])
+    if (chosen === this.service) return
+    this.service = chosen
+    this.recognizer?.close()
+
+    const recognizer =
+      service === "local"
+        ? new LocalRecognizer(model, () => {
+            if (recognizer !== this.recognizer) return
+            const { models: localModels } = recognizer as LocalRecognizer
+            if (localModels.length > 0) this.update({ localModels })
+            this.showStatus()
+          })
+        : new CloudRecognizer(service, model, key, () => {
+            if (recognizer === this.recognizer) this.showStatus()
+          })
+    this.recognizer = recognizer
+    recognizer.connect()
+  }
+
+  private showStatus(): void {
+    this.update({ recognizer: this.recognizer?.status ?? "off" })
+    void this.work()
   }
 
   send(message: PanelMessage): void {
@@ -173,7 +206,8 @@ export class Session {
 
   /** One chunk at a time: Whisper would only run them one by one anyway. */
   private async work(): Promise<void> {
-    if (this.working || this.recognizer.status !== "ready") return
+    const { recognizer } = this
+    if (this.working || recognizer?.status !== "ready") return
     const next = this.queue.shift()
     if (!next) {
       this.update({ recognizing: false })
@@ -183,9 +217,7 @@ export class Session {
     this.update({ recognizing: true })
     try {
       const { chunk, visit } = next
-      const heard = chunk.silent
-        ? []
-        : await this.recognizer.recognize(chunk.pcm)
+      const heard = chunk.silent ? [] : await recognizer.recognize(chunk.pcm)
       if (visit === this.visit) await this.keep(chunk, visit, heard)
     } catch (error) {
       console.error("Recognition failed:", error)

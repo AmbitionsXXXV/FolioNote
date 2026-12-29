@@ -1,12 +1,13 @@
 import type { Word } from "@folionote/japanese"
 import { useEffect, useLayoutEffect, useRef } from "react"
-import type { CSSProperties, RefObject } from "react"
+import type { CSSProperties, ReactNode, RefObject } from "react"
 
 import { formatTime } from "./format"
 import { LineText } from "./line-text"
 import type { TranscriptLine } from "./transcript"
 import { StarToggle } from "./ui"
 import { useAnalysis } from "./use-analysis"
+import type { LineTranslations } from "./use-translations"
 
 /** Scrolling by hand means "let me read"; following resumes after this long. */
 const FOLLOW_AGAIN_MS = 4000
@@ -94,6 +95,7 @@ function LineRow({
   furigana,
   savedWords,
   selectedWord,
+  translation,
   onPlay,
   onReveal,
   onToggleSaved,
@@ -108,6 +110,7 @@ function LineRow({
   furigana: boolean
   savedWords: ReadonlySet<string>
   selectedWord: Word | null
+  translation: ReactNode
   onPlay: () => void
   onReveal: () => void
   onToggleSaved: () => void
@@ -166,6 +169,14 @@ function LineRow({
         onClick={hidden ? onReveal : onPlay}
       >
         {text}
+        {translation ? (
+          <div
+            className="font-sans text-sm leading-[22px] text-muted"
+            lang="zh"
+          >
+            {translation}
+          </div>
+        ) : null}
       </div>
       <div className="w-10 shrink-0 pt-1">
         {(active || saved) && !hidden ? (
@@ -186,9 +197,11 @@ export function LinesView({
   lines,
   activeIndex,
   waiting,
+  stopped,
   listenFirst,
   revealed,
   furigana,
+  translations,
   savedWords,
   selectedWord,
   isSaved,
@@ -201,9 +214,12 @@ export function LinesView({
   activeIndex: number
   /** More lines are being recognized. */
   waiting: boolean
+  /** Shown after the last line when no more will come. */
+  stopped: ReactNode
   listenFirst: boolean
   revealed: ReadonlySet<number>
   furigana: boolean
+  translations: LineTranslations
   savedWords: ReadonlySet<string>
   selectedWord: Word | null
   isSaved: (line: TranscriptLine) => boolean
@@ -258,6 +274,7 @@ export function LinesView({
               saved={isSaved(line)}
               savedWords={savedWords}
               selectedWord={index === activeIndex ? selectedWord : null}
+              translation={translations(line, index === activeIndex)}
             />
           ))}
           {waiting
@@ -275,6 +292,7 @@ export function LinesView({
               ))
             : null}
         </ol>
+        {stopped}
       </div>
     </div>
   )

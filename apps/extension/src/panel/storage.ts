@@ -2,6 +2,12 @@ import { useSyncExternalStore } from "react"
 
 import { DEFAULT_NAMES } from "./names"
 import type { NameRule } from "./names"
+import {
+  DEFAULT_LOCAL,
+  DEFAULT_TRANSCRIBE,
+  DEFAULT_TRANSLATE
+} from "./services"
+import type { LocalTranslation, ServiceKeys, TaskSettings } from "./services"
 
 interface SavedBase {
   id: string
@@ -30,6 +36,7 @@ export type SavedItem = SavedWord | SavedLine
 
 export interface Settings {
   furigana: boolean
+  translation: boolean
   listenFirst: boolean
   pauseEachLine: boolean
 }
@@ -38,19 +45,39 @@ interface StoredValues {
   names: NameRule[]
   saved: SavedItem[]
   settings: Settings
+  transcribe: TaskSettings
+  translate: TaskSettings
+  /** Kept on this Mac only; they go nowhere but to their own service. */
+  keys: ServiceKeys
+  local: LocalTranslation
 }
 
 const INITIAL: StoredValues = {
   names: DEFAULT_NAMES,
   saved: [],
-  settings: { furigana: true, listenFirst: false, pauseEachLine: false }
+  settings: {
+    furigana: true,
+    translation: false,
+    listenFirst: false,
+    pauseEachLine: false
+  },
+  transcribe: DEFAULT_TRANSCRIBE,
+  translate: DEFAULT_TRANSLATE,
+  keys: { gemini: "", openai: "" },
+  local: DEFAULT_LOCAL
 }
 
 let values = INITIAL
 const listeners = new Set<() => void>()
 
 export async function loadStorage(): Promise<void> {
-  values = { ...INITIAL, ...(await chrome.storage.local.get(null)) }
+  const stored = await chrome.storage.local.get<Partial<StoredValues>>(null)
+  values = {
+    ...INITIAL,
+    ...stored,
+    // Switches added in a later version start from their default.
+    settings: { ...INITIAL.settings, ...stored.settings }
+  }
   // Another window's panel can save too; keep every open panel in step.
   chrome.storage.local.onChanged.addListener((changes) => {
     const changed = Object.fromEntries(
@@ -61,14 +88,18 @@ export async function loadStorage(): Promise<void> {
   })
 }
 
-function subscribe(listener: () => void): () => void {
+export function subscribeStored(listener: () => void): () => void {
   listeners.add(listener)
   return () => listeners.delete(listener)
 }
 
+export const getStored = <Key extends keyof StoredValues>(
+  key: Key
+): StoredValues[Key] => values[key]
+
 export const useStored = <Key extends keyof StoredValues>(
   key: Key
-): StoredValues[Key] => useSyncExternalStore(subscribe, () => values[key])
+): StoredValues[Key] => useSyncExternalStore(subscribeStored, () => values[key])
 
 export async function store<Key extends keyof StoredValues>(
   key: Key,

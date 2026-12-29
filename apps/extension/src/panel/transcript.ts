@@ -2,7 +2,7 @@ import type { AudioChunk } from "../shared/protocol"
 import { SPEECH_SAMPLE_RATE } from "../shared/resampler"
 import { mergeRanges, timeAtSample } from "../shared/timeline"
 import type { TimeRange } from "../shared/timeline"
-import type { RecognizedLine } from "./recognizer"
+import type { RecognizedLine } from "./speech"
 
 /** One recognized line in video time, with the names as Whisper heard them. */
 export interface TranscriptLine extends TimeRange {

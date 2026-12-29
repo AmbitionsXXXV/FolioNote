@@ -2,7 +2,9 @@
 
 A side panel for listening along to Japanese videos on fan club pages. It is loaded by hand and is not in any extension store.
 
-Speech is recognized on this Mac by `mlx-whisper` while the video plays. The video is never saved. Lines stay in memory until the browser quits; only words and sentences you save are kept, with the page link and time. A word you tap is looked up on the FolioNote server.
+Speech is recognized while the video plays, by `mlx-whisper` on this Mac unless you pick Gemini or OpenAI in the settings. The video is never saved. Lines stay in memory until the browser quits; only words and sentences you save are kept, with the page link and time. A word you tap is looked up on the FolioNote server.
+
+Translation is off until you turn it on. It uses Gemini, OpenAI, or an OpenAI-compatible server on this Mac such as Ollama. A cloud service gets the audio (for recognition) or the lines (for translation), and needs your own API key, which is stored only in this browser. OpenAI returns no times, so the lines it recognizes are placed by estimate.
 
 ## Install
 
@@ -18,7 +20,7 @@ Then open `chrome://extensions`, turn on developer mode, choose "Load unpacked",
 
 Open a video page such as `https://oneokrock-pf.com/movies/detail/87` and click the extension's button in the toolbar.
 
-After pulling a new version, run the same commands and reload the extension.
+After pulling a new version, run the same commands (they also update the recognition program) and reload the extension.
 
 ## Development
 

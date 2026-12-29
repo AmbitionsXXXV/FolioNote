@@ -1,3 +1,4 @@
+import { toBase64 } from "./base64"
 import type { AudioChunk } from "./protocol"
 import { SPEECH_SAMPLE_RATE } from "./resampler"
 import { timeAtSample } from "./timeline"
@@ -15,7 +16,6 @@ const CUT_SEARCH_FRAMES = 250
 const SILENCE_FLOOR = 0.003
 const SILENCE_SHARE_OF_PEAK = 0.08
 const ANCHOR_INTERVAL_SAMPLES = SPEECH_SAMPLE_RATE / 4
-const BASE64_BLOCK = 0x80_00
 
 export function encodePcm(samples: Float32Array): string {
   const pcm = new DataView(new ArrayBuffer(samples.length * 2))
@@ -23,14 +23,7 @@ export function encodePcm(samples: Float32Array): string {
     const clipped = Math.max(-1, Math.min(1, sample))
     pcm.setInt16(index * 2, Math.round(clipped * 0x7f_ff), true)
   }
-  const bytes = new Uint8Array(pcm.buffer)
-  let binary = ""
-  for (let start = 0; start < bytes.length; start += BASE64_BLOCK) {
-    binary += String.fromCodePoint(
-      ...bytes.subarray(start, start + BASE64_BLOCK)
-    )
-  }
-  return btoa(binary)
+  return toBase64(new Uint8Array(pcm.buffer))
 }
 
 /**

@@ -171,7 +171,7 @@ export function NamesView({ onClose }: { onClose: () => void }) {
     <>
       <PageHeader>
         <IconButton icon={ArrowLeft01Icon} label="返回" onPress={onClose} />
-        <h1 className="flex-1 font-semibold">人名写法</h1>
+        <h1 className="flex-1 font-semibold">人物</h1>
         <IconButton
           icon={Add01Icon}
           label="添加人名"
