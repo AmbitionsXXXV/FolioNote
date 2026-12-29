@@ -57,6 +57,7 @@ class PageSession {
   private heard: TimeRange[] = []
   private stop: LineStop | null = null
   private pausedForStop = false
+  private pauseAtBreaks = false
   private reportedAt = 0
   private timer: ReturnType<typeof setInterval> | undefined
 
@@ -179,9 +180,14 @@ class PageSession {
       this.sendChunk(this.chunker.flush())
       return
     }
-    this.sendChunk(
-      this.chunker.push(samples, video.currentTime, video.playbackRate)
+    const chunk = this.chunker.push(
+      samples,
+      video.currentTime,
+      video.playbackRate
     )
+    this.sendChunk(chunk)
+    const looping = this.stop?.mode === "loop"
+    if (chunk && !chunk.silent && this.pauseAtBreaks && !looping) video.pause()
   }
 
   private sendChunk(chunk: ReturnType<Chunker["flush"]>): void {
@@ -236,8 +242,18 @@ class PageSession {
       return
     }
     if (message.type === "line-stop") {
-      this.stop = message.stop
-      this.pausedForStop = false
+      const { stop } = message
+      this.stop = stop
+      // Lines that arrive while paused at a break have already been heard;
+      // pressing play must not pause again at the end of the last one.
+      this.pausedForStop =
+        stop?.mode === "pause" &&
+        video?.paused === true &&
+        video.currentTime >= stop.end - PAUSE_LEAD_SECONDS
+      return
+    }
+    if (message.type === "pause-at-breaks") {
+      this.pauseAtBreaks = message.on
       return
     }
     if (!video) return

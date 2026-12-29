@@ -35,4 +35,6 @@ export type PanelMessage =
   | { type: "seek"; time: number; play: boolean }
   | { type: "rate"; rate: number }
   | { type: "line-stop"; stop: LineStop | null }
+  /** On a first listen no line ends are known yet: stop where speech pauses. */
+  | { type: "pause-at-breaks"; on: boolean }
   | { type: "covered"; ranges: TimeRange[] }

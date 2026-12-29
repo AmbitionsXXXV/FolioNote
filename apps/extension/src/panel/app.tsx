@@ -63,6 +63,10 @@ export function App({ session }: { session: Session }) {
     )
   }, [session, stopMode, start, end, state.hasVideo])
 
+  useEffect(() => {
+    session.send({ type: "pause-at-breaks", on: settings.pauseEachLine })
+  }, [session, settings.pauseEachLine, state.hasVideo])
+
   // Lines hide again once playback has moved on, so a second listen counts.
   useEffect(() => setRevealed(NO_LINES), [start])
 

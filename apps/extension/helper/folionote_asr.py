@@ -8,6 +8,7 @@ memory and nothing is written to disk.
 import base64
 import json
 import os
+import re
 import struct
 import sys
 
@@ -18,9 +19,16 @@ MODEL = "mlx-community/whisper-large-v3-turbo"
 SAMPLE_RATE = 16_000
 # Quieter than any speech; about -55 dBFS.
 SILENCE_RMS = 0.0018
-# What Whisper makes up when nobody speaks: sign-offs from online videos.
-MADE_UP = ("ご視聴ありがとうございました", "ご清聴ありがとうございました", "チャンネル登録")
-MADE_UP_NO_SPEECH = 0.3
+# What Whisper makes up when nobody speaks: sign-offs from online videos. Its
+# own confidence scores don't tell these apart from speech, so a line that says
+# nothing else is dropped.
+MADE_UP = {
+    "ご視聴ありがとうございました",
+    "ご清聴ありがとうございました",
+    "ご覧いただきありがとうございます",
+    "チャンネル登録お願いします",
+}
+PUNCTUATION = re.compile(r"[\s、。．，.,!！?？…]+")
 
 
 def read_message(stream):
@@ -42,9 +50,7 @@ def is_made_up(segment, samples):
     part = samples[max(0, start) : max(0, end)]
     if len(part) and float((part**2).mean()) ** 0.5 < SILENCE_RMS:
         return True
-    return segment.get("no_speech_prob", 0) > MADE_UP_NO_SPEECH and any(
-        phrase in segment["text"] for phrase in MADE_UP
-    )
+    return PUNCTUATION.sub("", segment["text"]) in MADE_UP
 
 
 def transcribe(pcm):
