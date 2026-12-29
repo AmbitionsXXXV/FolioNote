@@ -12,7 +12,7 @@ const root = resolve(import.meta.dirname, "..")
 const source = resolve(root, "packages/ui/src/styles/tokens.css")
 const target = resolve(root, "apps/native/tokens.css")
 
-const css = readFileSync(source, "utf8").replaceAll(/\/\*[\s\S]*?\*\//gu, "")
+const css = readFileSync(source, "utf-8").replaceAll(/\/\*[\s\S]*?\*\//gu, "")
 
 /** Custom properties set directly in the block that starts with `selector`. */
 function tokensIn(selector) {
@@ -40,7 +40,7 @@ ${tokensIn(".dark")}
 `
 
 if (process.argv.includes("--check")) {
-  if (readFileSync(target, "utf8") !== output) {
+  if (readFileSync(target, "utf-8") !== output) {
     console.error(
       "apps/native/tokens.css is out of date. Run `vp run sync-tokens`."
     )
