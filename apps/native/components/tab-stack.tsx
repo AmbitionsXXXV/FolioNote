@@ -45,6 +45,8 @@ export function TabStack({ children }: { children?: React.ReactNode }) {
           // 非 Liquid Glass 环境使用模糊效果
           headerBlurEffect: isLiquidGlass ? undefined : blurEffect,
           headerTintColor: foregroundColor,
+          // Follows the app's theme; the default is light, with dark button icons.
+          headerUserInterfaceStyle: isDark ? "dark" : "light",
           headerTitleStyle: {
             fontFamily: "Inter_600SemiBold"
           },
