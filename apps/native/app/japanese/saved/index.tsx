@@ -27,9 +27,8 @@ interface SavedRows {
   rows: SavedRow[]
   isPending: boolean
   isError: boolean
-  isRefreshing: boolean
   onEndReached: () => void
-  onRefresh: () => void
+  onRefresh: () => Promise<unknown>
 }
 
 interface SavedRow {
@@ -44,12 +43,19 @@ function SavedList({
   rows,
   isPending,
   isError,
-  isRefreshing,
   onEndReached,
   onRefresh
 }: SavedRows & { header: ReactNode }) {
   const { t } = useTranslation()
   const mutedColor = useThemeColor("muted")
+  // Only a pull shows the spinner: it opens a gap above the list, which would
+  // make the title jump whenever a tab refetches on its own.
+  const [isPulled, setIsPulled] = useState(false)
+  const refreshPulled = async () => {
+    setIsPulled(true)
+    await onRefresh()
+    setIsPulled(false)
+  }
 
   const empty = isPending ? (
     <Skeleton className="h-60 rounded-3xl" />
@@ -75,8 +81,8 @@ function SavedList({
       ListEmptyComponent={empty}
       ListHeaderComponent={<View className="pb-4">{header}</View>}
       onEndReached={onEndReached}
-      onRefresh={onRefresh}
-      refreshing={isRefreshing}
+      onRefresh={refreshPulled}
+      refreshing={isPulled}
       renderItem={({ item, index }) => {
         const isLast = index === rows.length - 1
         const row = (
@@ -179,13 +185,10 @@ function usePassageRows(kind: PassageKind | null): SavedRows {
   return {
     isError: query.isError,
     isPending: query.isPending,
-    isRefreshing: query.isRefetching && !query.isFetchingNextPage,
     onEndReached: () => {
       if (query.hasNextPage && !query.isFetching) void query.fetchNextPage()
     },
-    onRefresh: () => {
-      void query.refetch()
-    },
+    onRefresh: () => query.refetch(),
     rows
   }
 }
@@ -249,13 +252,12 @@ function useWordRows(enabled: boolean): SavedRows {
   return {
     isError: notebook.isError || query.isError,
     isPending: notebook.isPending || (Boolean(lexiconId) && query.isPending),
-    isRefreshing: query.isRefetching && !query.isFetchingNextPage,
     onEndReached: () => {
       if (query.hasNextPage && !query.isFetching) void query.fetchNextPage()
     },
-    onRefresh: () => {
-      void notebook.refetch()
-      if (lexiconId) void query.refetch()
+    onRefresh: async () => {
+      await notebook.refetch()
+      if (lexiconId) await query.refetch()
     },
     rows
   }
