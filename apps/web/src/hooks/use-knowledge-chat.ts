@@ -244,6 +244,7 @@ export function useKnowledgeChat(config: KnowledgeChatConfig) {
   const [serverChatId, setServerChatId] = useState<string>(chatId)
   const [isCompacting, setIsCompacting] = useState(false)
   const [loadingChatId, setLoadingChatId] = useState<string | null>(null)
+  const [failedChatId, setFailedChatId] = useState<string | null>(null)
   const latestLoadIdRef = useRef(0)
   const previousStatusRef = useRef<
     "submitted" | "streaming" | "ready" | "error"
@@ -451,6 +452,7 @@ export function useKnowledgeChat(config: KnowledgeChatConfig) {
       latestLoadIdRef.current += 1
       const loadId = latestLoadIdRef.current
       setLoadingChatId(targetChatId)
+      setFailedChatId(null)
 
       try {
         const response = await fetch(
@@ -495,6 +497,12 @@ export function useKnowledgeChat(config: KnowledgeChatConfig) {
         if (currentChatRef.current.requestedChatId === targetChatId) {
           showCachedMessages(targetChatId, data.messages)
         }
+      } catch (error) {
+        if (latestLoadIdRef.current !== loadId) {
+          return
+        }
+        setFailedChatId(targetChatId)
+        throw error
       } finally {
         if (latestLoadIdRef.current === loadId) {
           setLoadingChatId(null)
@@ -642,6 +650,11 @@ export function useKnowledgeChat(config: KnowledgeChatConfig) {
     chatId: serverChatId,
     isCompacting,
     isLoadingMessages: loadingChatId !== null && loadingChatId === chatId,
+    // With cached messages on screen the chat stays usable
+    hasLoadFailed:
+      failedChatId !== null &&
+      failedChatId === chatId &&
+      uiMessages.length === 0,
 
     // Actions
     sendMessage,

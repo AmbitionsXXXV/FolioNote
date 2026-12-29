@@ -141,4 +141,24 @@ describe("useKnowledgeChat loading a saved chat", () => {
 
     await waitFor(() => expect(texts(result)).toEqual(["newer"]))
   })
+
+  it("reports a failed load until a retry succeeds", async () => {
+    const { result, rerender } = renderChat()
+
+    rerender({ chatId: "chat-a" })
+    await act(async () => {
+      const loading = result.current.loadMessages("chat-a")
+      pending.get("chat-a")?.(new Response(null, { status: 500 }))
+      await expect(loading).rejects.toThrow("500")
+    })
+    expect(result.current.hasLoadFailed).toBe(true)
+
+    await act(async () => {
+      const loading = result.current.loadMessages("chat-a")
+      pending.get("chat-a")?.(chatResponse("chat-a", [message("1", "hello a")]))
+      await loading
+    })
+    expect(result.current.hasLoadFailed).toBe(false)
+    await waitFor(() => expect(texts(result)).toEqual(["hello a"]))
+  })
 })
