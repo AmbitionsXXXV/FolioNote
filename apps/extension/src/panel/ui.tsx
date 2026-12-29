@@ -1,3 +1,5 @@
+import { Button, ToggleButton } from "@heroui/react"
+import { StarIcon } from "@hugeicons-pro/core-stroke-rounded"
 import type { IconSvgElement } from "@hugeicons/react"
 import { HugeiconsIcon } from "@hugeicons/react"
 import type { ComponentProps, ReactNode } from "react"
@@ -27,40 +29,40 @@ export function Icon({
 export function IconButton({
   label,
   icon,
-  filled,
-  className = "",
   ...props
 }: {
   label: string
   icon: IconSvgElement
-  filled?: boolean
-} & ComponentProps<"button">) {
+} & Omit<ComponentProps<typeof Button>, "children">) {
   return (
-    <button
-      aria-label={label}
-      className={`flex size-11 shrink-0 items-center justify-center rounded-lg disabled:opacity-40 ${className}`}
-      type="button"
-      {...props}
-    >
-      <Icon filled={filled} icon={icon} />
-    </button>
+    <Button aria-label={label} isIconOnly size="lg" variant="ghost" {...props}>
+      <Icon icon={icon} />
+    </Button>
   )
 }
 
-export function Button({
-  primary = false,
-  className = "",
-  ...props
-}: { primary?: boolean } & ComponentProps<"button">) {
-  const colors = primary
-    ? "bg-accent text-accent-foreground hover:bg-accent-hover"
-    : "bg-default"
+/** Saved or not: the star fills in instead of getting a background. */
+export function StarToggle({
+  isSelected,
+  label,
+  onChange
+}: {
+  isSelected: boolean
+  label: string
+  onChange: () => void
+}) {
   return (
-    <button
-      className={`h-11 rounded-lg px-5 text-[15px] font-medium disabled:opacity-40 ${colors} ${className}`}
-      type="button"
-      {...props}
-    />
+    <ToggleButton
+      aria-label={label}
+      className={`w-10 shrink-0 bg-transparent ${isSelected ? "text-accent" : "text-muted"}`}
+      isIconOnly
+      isSelected={isSelected}
+      onChange={onChange}
+      size="lg"
+      variant="ghost"
+    >
+      <Icon filled={isSelected} icon={StarIcon} />
+    </ToggleButton>
   )
 }
 

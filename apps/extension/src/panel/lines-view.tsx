@@ -1,12 +1,11 @@
 import type { Word } from "@folionote/japanese"
-import { StarIcon } from "@hugeicons-pro/core-stroke-rounded"
 import { useEffect, useLayoutEffect, useRef } from "react"
 import type { CSSProperties, RefObject } from "react"
 
 import { formatTime } from "./format"
 import { LineText } from "./line-text"
 import type { TranscriptLine } from "./transcript"
-import { IconButton } from "./ui"
+import { StarToggle } from "./ui"
 import { useAnalysis } from "./use-analysis"
 
 /** Scrolling by hand means "let me read"; following resumes after this long. */
@@ -43,7 +42,20 @@ function useArrivals(
   return arrivals.current
 }
 
-/** Slides one highlight between lines; layout changes move it at once. */
+/** Still on its way to the current line. */
+const isGliding = (box: HTMLElement): boolean =>
+  box
+    .getAnimations()
+    .some(
+      (animation) =>
+        animation instanceof CSSTransition &&
+        animation.transitionProperty !== "opacity"
+    )
+
+/**
+ * Slides one highlight between lines. Layout changes move it at once, unless it
+ * is already sliding: then only its destination changes.
+ */
 function useHighlight(
   content: RefObject<HTMLElement | null>,
   highlight: RefObject<HTMLElement | null>,
@@ -67,7 +79,7 @@ function useHighlight(
     }
     const wasPlaced = box.style.height !== ""
     place(wasPlaced)
-    const observer = new ResizeObserver(() => place(false))
+    const observer = new ResizeObserver(() => place(isGliding(box)))
     observer.observe(content.current)
     return () => observer.disconnect()
   }, [content, highlight, activeStart])
@@ -157,13 +169,10 @@ function LineRow({
       </div>
       <div className="w-10 shrink-0 pt-1">
         {(active || saved) && !hidden ? (
-          <IconButton
-            aria-pressed={saved}
-            className={`w-10 ${saved ? "text-accent" : "text-muted"}`}
-            filled={saved}
-            icon={StarIcon}
+          <StarToggle
+            isSelected={saved}
             label={saved ? "取消存整句" : "存整句"}
-            onClick={onToggleSaved}
+            onChange={onToggleSaved}
           />
         ) : null}
       </div>

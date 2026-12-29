@@ -1,3 +1,4 @@
+import { Input } from "@heroui/react"
 import { Cancel01Icon } from "@hugeicons-pro/core-stroke-rounded"
 import { useState } from "react"
 
@@ -37,12 +38,12 @@ export function SearchView({
   return (
     <>
       <PageHeader>
-        <input
+        <Input
           aria-label="搜索台词"
           // The reader just pressed search; typing is the only next step.
           // eslint-disable-next-line jsx-a11y/no-autofocus
           autoFocus
-          className="ml-2 h-11 min-w-0 flex-1 rounded-lg border border-field-border bg-background px-3"
+          className="ml-2 h-11 min-w-0 flex-1 text-base"
           lang="ja"
           onChange={(event) => setInput(event.target.value)}
           onKeyDown={(event) => {
@@ -53,7 +54,7 @@ export function SearchView({
           }}
           value={input}
         />
-        <IconButton icon={Cancel01Icon} label="关闭搜索" onClick={onClose} />
+        <IconButton icon={Cancel01Icon} label="关闭搜索" onPress={onClose} />
       </PageHeader>
       <ul className="min-h-0 flex-1 overflow-y-auto p-2">
         {found.map((line) => (

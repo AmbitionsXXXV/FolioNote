@@ -442,6 +442,15 @@ importers:
       '@folionote/japanese':
         specifier: workspace:*
         version: link:../../packages/japanese
+      '@folionote/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      '@heroui/react':
+        specifier: ^3.2.9
+        version: 3.2.9(@internationalized/date@3.12.4)(react-aria-components@1.23.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-aria@3.54.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)
+      '@heroui/styles':
+        specifier: ^3.2.9
+        version: 3.2.9(tailwindcss@4.3.5)
       '@hugeicons-pro/core-stroke-rounded':
         specifier: 'catalog:'
         version: 4.5.0

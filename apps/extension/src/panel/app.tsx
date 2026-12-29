@@ -1,4 +1,5 @@
 import type { Word } from "@folionote/japanese"
+import { Button, Tabs } from "@heroui/react"
 import { Search01Icon } from "@hugeicons-pro/core-stroke-rounded"
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react"
 
@@ -15,7 +16,7 @@ import { addSaved, dropSaved, findSavedLine, useStored } from "./storage"
 import type { SavedItem, SavedWord } from "./storage"
 import { activeLineIndex } from "./transcript"
 import type { TranscriptLine } from "./transcript"
-import { Button, IconButton, Message } from "./ui"
+import { IconButton, Message } from "./ui"
 import { WordSheet } from "./word-sheet"
 
 const TABS = [
@@ -23,6 +24,8 @@ const TABS = [
   { id: "saved", label: "已存" }
 ] as const
 type Tab = (typeof TABS)[number]["id"]
+
+const PANEL = "flex min-h-0 flex-1 flex-col border-t border-separator p-0"
 
 const NO_LINES: ReadonlySet<number> = new Set()
 
@@ -164,7 +167,7 @@ export function App({ session }: { session: Session }) {
       <IconButton
         icon={Search01Icon}
         label="搜索台词"
-        onClick={() => setView("search")}
+        onPress={() => setView("search")}
       />
       <DisplayMenu onOpenNames={() => setView("names")} />
     </header>
@@ -178,7 +181,7 @@ export function App({ session }: { session: Session }) {
       <>
         {header}
         <Message text="Mac 上的识别程序没有运行">
-          <Button onClick={() => session.retryRecognizer()} primary>
+          <Button onPress={() => session.retryRecognizer()} size="lg">
             重试
           </Button>
         </Message>
@@ -197,63 +200,61 @@ export function App({ session }: { session: Session }) {
   return (
     <>
       {header}
-      <div className="shrink-0 border-b border-separator px-4 pb-2">
-        <div
-          aria-label="内容"
-          className="flex gap-0.5 rounded-lg bg-default p-0.5"
-          role="tablist"
-        >
-          {TABS.map(({ id, label }) => (
-            <button
-              aria-selected={tab === id}
-              className={`h-9 flex-1 rounded-md text-sm font-medium ${tab === id ? "bg-background" : "text-muted"}`}
-              key={id}
-              onClick={() => {
-                setSelection(null)
-                setTab(id)
+      <Tabs
+        className="min-h-0 flex-1 gap-0"
+        onSelectionChange={(key) => {
+          setSelection(null)
+          setTab(key as Tab)
+        }}
+        selectedKey={tab}
+      >
+        <Tabs.ListContainer className="mx-4 mb-2 shrink-0 bg-default">
+          <Tabs.List aria-label="内容">
+            {TABS.map(({ id, label }) => (
+              <Tabs.Tab id={id} key={id}>
+                {label}
+                <Tabs.Indicator />
+              </Tabs.Tab>
+            ))}
+          </Tabs.List>
+        </Tabs.ListContainer>
+        <Tabs.Panel className={PANEL} id="lines">
+          {state.captureFailed && lines.length === 0 ? (
+            <Message text="读不到这个视频的声音" />
+          ) : (
+            <LinesView
+              activeIndex={activeIndex}
+              furigana={settings.furigana}
+              isSaved={(line) =>
+                findSavedLine(savedHere, state.videoUrl, line.start) !==
+                undefined
+              }
+              lines={lines}
+              listenFirst={settings.listenFirst}
+              onPlay={playLine}
+              onReveal={(line) =>
+                setRevealed((current) => new Set([...current, line.start]))
+              }
+              onSelectWord={(word, line) => {
+                session.send({ type: "pause" })
+                setSelection({ word, line })
               }}
-              role="tab"
-              type="button"
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      </div>
-      {tab === "saved" ? (
-        <SavedView
-          items={savedHere}
-          onPlay={(item) => playAt(item.time)}
-          onRemove={removeSaved}
-        />
-      ) : null}
-      {tab === "lines" && state.captureFailed && lines.length === 0 ? (
-        <Message text="读不到这个视频的声音" />
-      ) : null}
-      {tab === "lines" && !(state.captureFailed && lines.length === 0) ? (
-        <LinesView
-          activeIndex={activeIndex}
-          furigana={settings.furigana}
-          isSaved={(line) =>
-            findSavedLine(savedHere, state.videoUrl, line.start) !== undefined
-          }
-          lines={lines}
-          listenFirst={settings.listenFirst}
-          onPlay={playLine}
-          onReveal={(line) =>
-            setRevealed((current) => new Set([...current, line.start]))
-          }
-          onSelectWord={(word, line) => {
-            session.send({ type: "pause" })
-            setSelection({ word, line })
-          }}
-          onToggleSaved={toggleLine}
-          revealed={revealed}
-          savedWords={savedBaseForms}
-          selectedWord={selection?.word ?? null}
-          waiting={waiting}
-        />
-      ) : null}
+              onToggleSaved={toggleLine}
+              revealed={revealed}
+              savedWords={savedBaseForms}
+              selectedWord={selection?.word ?? null}
+              waiting={waiting}
+            />
+          )}
+        </Tabs.Panel>
+        <Tabs.Panel className={PANEL} id="saved">
+          <SavedView
+            items={savedHere}
+            onPlay={(item) => playAt(item.time)}
+            onRemove={removeSaved}
+          />
+        </Tabs.Panel>
+      </Tabs>
       {selection ? (
         <WordSheet
           key={`${selection.line.start}-${selection.word.index}`}

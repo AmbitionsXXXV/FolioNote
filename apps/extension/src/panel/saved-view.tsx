@@ -1,9 +1,8 @@
-import { StarIcon } from "@hugeicons-pro/core-stroke-rounded"
 import type { ReactNode } from "react"
 
 import { formatTime } from "./format"
 import type { SavedItem, SavedLine, SavedWord } from "./storage"
-import { IconButton, Message } from "./ui"
+import { Message, StarToggle } from "./ui"
 
 function SavedRow({
   item,
@@ -28,13 +27,10 @@ function SavedRow({
         </span>
         <span className="min-w-0 text-[17px] leading-6.5">{children}</span>
       </button>
-      <IconButton
-        aria-pressed
-        className="w-10 text-accent"
-        filled
-        icon={StarIcon}
+      <StarToggle
+        isSelected
         label={item.kind === "word" ? "取消存词" : "取消存整句"}
-        onClick={onRemove}
+        onChange={onRemove}
       />
     </li>
   )

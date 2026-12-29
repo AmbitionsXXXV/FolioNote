@@ -1,4 +1,5 @@
 import type { Word } from "@folionote/japanese"
+import { Button } from "@heroui/react"
 import { Cancel01Icon } from "@hugeicons-pro/core-stroke-rounded"
 import { useEffect, useState } from "react"
 
@@ -12,7 +13,7 @@ import {
 import { addSaved, dropSaved } from "./storage"
 import type { SavedWord } from "./storage"
 import type { TranscriptLine } from "./transcript"
-import { Button, IconButton } from "./ui"
+import { IconButton } from "./ui"
 
 const POS_LABELS: Record<Word["pos"], string> = {
   noun: "名词",
@@ -121,7 +122,7 @@ export function WordSheet({
             <span className="text-sm text-muted">{POS_LABELS[word.pos]}</span>
           </p>
         </div>
-        <IconButton icon={Cancel01Icon} label="关闭" onClick={onClose} />
+        <IconButton icon={Cancel01Icon} label="关闭" onPress={onClose} />
       </div>
       <p
         className="font-ja rounded-lg bg-surface-secondary p-3 leading-6.5"
@@ -134,8 +135,8 @@ export function WordSheet({
         {problem === "signed-out" ? (
           <Button
             className="flex-1"
-            onClick={() => chrome.tabs.create({ url: SIGN_IN_URL })}
-            primary
+            onPress={() => chrome.tabs.create({ url: SIGN_IN_URL })}
+            size="lg"
           >
             登录 FolioNote
           </Button>
@@ -143,9 +144,10 @@ export function WordSheet({
           <Button
             aria-pressed={savedWord !== undefined}
             className="flex-1"
-            disabled={busy}
-            onClick={toggleWord}
-            primary={!savedWord}
+            isDisabled={busy}
+            onPress={toggleWord}
+            size="lg"
+            variant={savedWord ? "tertiary" : "primary"}
           >
             {savedWord ? "已存这个词" : "存这个词"}
           </Button>
@@ -153,7 +155,9 @@ export function WordSheet({
         <Button
           aria-pressed={lineSaved}
           className="flex-1"
-          onClick={onToggleLine}
+          onPress={onToggleLine}
+          size="lg"
+          variant="tertiary"
         >
           {lineSaved ? "已存整句" : "存整句"}
         </Button>

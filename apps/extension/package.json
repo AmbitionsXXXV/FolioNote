@@ -11,6 +11,9 @@
   "dependencies": {
     "@folionote/api": "workspace:*",
     "@folionote/japanese": "workspace:*",
+    "@folionote/ui": "workspace:*",
+    "@heroui/react": "^3.2.9",
+    "@heroui/styles": "^3.2.9",
     "@hugeicons-pro/core-stroke-rounded": "catalog:",
     "@hugeicons/react": "catalog:",
     "@orpc/client": "catalog:",

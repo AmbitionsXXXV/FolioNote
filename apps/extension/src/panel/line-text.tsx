@@ -46,18 +46,26 @@ export function LineText({
         </span>
       )
     }
+    // Not a <button>: those can't break across lines, so the text would wrap
+    // differently each time a line becomes the current one.
     return (
-      <button
-        className={`rounded-sm ${isSelected ? "bg-accent text-accent-foreground" : `hover:bg-accent-soft ${saved}`}`}
+      <span
+        className={`cursor-pointer rounded-sm box-decoration-clone ${isSelected ? "bg-accent py-0.5 text-accent-foreground [&_rt]:text-accent-soft-foreground" : `hover:bg-accent-soft ${saved}`}`}
         key={word.index}
         onClick={(event) => {
           event.stopPropagation()
           onSelect(word)
         }}
-        type="button"
+        onKeyDown={(event) => {
+          if (event.key !== "Enter" && event.key !== " ") return
+          event.preventDefault()
+          onSelect(word)
+        }}
+        role="button"
+        tabIndex={0}
       >
         {body}
-      </button>
+      </span>
     )
   })
 }

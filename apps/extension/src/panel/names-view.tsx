@@ -1,17 +1,14 @@
+import { Button, Input, Label, Tag, TagGroup, TextField } from "@heroui/react"
 import {
   Add01Icon,
   ArrowLeft01Icon,
-  ArrowRight01Icon,
-  Cancel01Icon
+  ArrowRight01Icon
 } from "@hugeicons-pro/core-stroke-rounded"
 import { useState } from "react"
 
 import type { NameRule } from "./names"
 import { store, useStored } from "./storage"
-import { Button, Icon, IconButton, PageHeader } from "./ui"
-
-const FIELD =
-  "h-11 min-w-0 rounded-lg border border-field-border bg-background px-3"
+import { Icon, IconButton, PageHeader } from "./ui"
 
 /** Words as removable chips, plus a field that adds one on Enter or the button. */
 function WordChips({
@@ -32,55 +29,55 @@ function WordChips({
     setDraft(null)
   }
   return (
-    <fieldset className="flex flex-col gap-2">
-      <legend className="mb-2 text-sm font-medium">{label}</legend>
-      <div className="flex flex-wrap gap-2">
-        {words.map((word) => (
-          <span
-            className="inline-flex h-9 items-center rounded-lg bg-default pl-3 text-[15px]"
-            key={word}
-            lang="ja"
-          >
-            {word}
-            <button
-              aria-label={`删除 ${word}`}
-              className="flex h-9 w-8 items-center justify-center rounded-lg text-muted"
-              onClick={() => onChange(words.filter((other) => other !== word))}
-              type="button"
+    <div className="flex flex-wrap items-end gap-2">
+      <TagGroup
+        onRemove={(removed) =>
+          onChange(words.filter((word) => !removed.has(word)))
+        }
+        size="lg"
+      >
+        <Label>{label}</Label>
+        <TagGroup.List>
+          {words.map((word) => (
+            <Tag
+              className="h-9 px-3 text-[15px]"
+              id={word}
+              key={word}
+              lang="ja"
+              textValue={word}
             >
-              <Icon icon={Cancel01Icon} size={14} />
-            </button>
-          </span>
-        ))}
-        {draft === null ? (
-          <button
-            aria-label={addLabel}
-            className="flex size-9 items-center justify-center rounded-lg text-accent"
-            onClick={() => setDraft("")}
-            type="button"
-          >
-            <Icon icon={Add01Icon} />
-          </button>
-        ) : (
-          <input
-            aria-label={addLabel}
-            // eslint-disable-next-line jsx-a11y/no-autofocus
-            autoFocus
-            className="h-9 w-28 rounded-lg border border-field-border bg-background px-3 text-[15px]"
-            lang="ja"
-            onBlur={add}
-            onChange={(event) => setDraft(event.target.value)}
-            onKeyDown={(event) => {
-              // Enter that confirms kana-to-kanji conversion must not submit.
-              const composing =
-                event.nativeEvent.isComposing || event.keyCode === 229
-              if (event.key === "Enter" && !composing) add()
-            }}
-            value={draft}
-          />
-        )}
-      </div>
-    </fieldset>
+              {word}
+              <Tag.RemoveButton aria-label={`删除 ${word}`} />
+            </Tag>
+          ))}
+        </TagGroup.List>
+      </TagGroup>
+      {draft === null ? (
+        <IconButton
+          className="size-9 text-accent"
+          icon={Add01Icon}
+          label={addLabel}
+          onPress={() => setDraft("")}
+        />
+      ) : (
+        <Input
+          aria-label={addLabel}
+          // eslint-disable-next-line jsx-a11y/no-autofocus
+          autoFocus
+          className="h-9 w-40 text-base"
+          lang="ja"
+          onBlur={add}
+          onChange={(event) => setDraft(event.target.value)}
+          onKeyDown={(event) => {
+            // Enter that confirms kana-to-kanji conversion must not submit.
+            const composing =
+              event.nativeEvent.isComposing || event.keyCode === 229
+            if (event.key === "Enter" && !composing) add()
+          }}
+          value={draft}
+        />
+      )}
+    </div>
   )
 }
 
@@ -110,20 +107,17 @@ function NameEditor({
   return (
     <>
       <PageHeader>
-        <IconButton icon={ArrowLeft01Icon} label="返回" onClick={onClose} />
+        <IconButton icon={ArrowLeft01Icon} label="返回" onPress={onClose} />
         <h1 className="flex-1 font-semibold">{rule.name || "添加人名"}</h1>
       </PageHeader>
       <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-4 py-5">
-        <label className="flex flex-col gap-2 text-sm font-medium">
-          写成
-          <input
-            className={`${FIELD} text-base font-normal`}
-            onChange={(event) =>
-              setDraft({ ...draft, name: event.target.value })
-            }
-            value={draft.name}
-          />
-        </label>
+        <TextField
+          onChange={(name) => setDraft({ ...draft, name })}
+          value={draft.name}
+        >
+          <Label>写成</Label>
+          <Input className="h-11 text-base" />
+        </TextField>
         <WordChips
           addLabel="添加要改掉的写法"
           label="听成这些时改掉"
@@ -139,15 +133,20 @@ function NameEditor({
       </div>
       <footer className="flex shrink-0 gap-2 border-t border-separator p-4">
         {isNew ? null : (
-          <Button className="flex-1" onClick={remove}>
+          <Button
+            className="flex-1"
+            onPress={remove}
+            size="lg"
+            variant="tertiary"
+          >
             删除
           </Button>
         )}
         <Button
           className="flex-2"
-          disabled={draft.name.trim() === ""}
-          onClick={save}
-          primary
+          isDisabled={draft.name.trim() === ""}
+          onPress={save}
+          size="lg"
         >
           保存
         </Button>
@@ -171,12 +170,12 @@ export function NamesView({ onClose }: { onClose: () => void }) {
   return (
     <>
       <PageHeader>
-        <IconButton icon={ArrowLeft01Icon} label="返回" onClick={onClose} />
+        <IconButton icon={ArrowLeft01Icon} label="返回" onPress={onClose} />
         <h1 className="flex-1 font-semibold">人名写法</h1>
         <IconButton
           icon={Add01Icon}
           label="添加人名"
-          onClick={() =>
+          onPress={() =>
             setEditing({
               id: crypto.randomUUID(),
               name: "",

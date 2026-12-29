@@ -6,6 +6,9 @@ import { App } from "./app"
 import "./panel.css"
 import { Session } from "./session"
 import { loadStorage } from "./storage"
+import { followSystemTheme } from "./theme"
+
+followSystemTheme()
 
 const tabId = Number(new URLSearchParams(location.search).get("tab"))
 const root = document.querySelector("#root")
