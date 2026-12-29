@@ -1393,7 +1393,7 @@ function KnowledgePage() {
   } = useKnowledgePage()
 
   return (
-    <div className="relative flex h-[calc(100svh-3rem)] overflow-hidden md:h-svh">
+    <div className="relative flex h-[calc(100svh-var(--spacing)*14)] overflow-hidden md:h-svh">
       <Sheet onOpenChange={setMobileHistoryOpen} open={isMobileHistoryOpen}>
         <SheetContent
           className="w-[85vw] max-w-[320px] p-0 sm:w-[320px]"
