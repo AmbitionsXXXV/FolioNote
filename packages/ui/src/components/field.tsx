@@ -143,19 +143,22 @@ function FieldSeparator({
 }) {
   return (
     <div
-      className={cn("etc-field-separator relative", className)}
+      className={cn("etc-field-separator flex items-center", className)}
       data-content={!!children}
       data-slot="field-separator"
       {...props}
     >
-      <Separator className="absolute inset-0 top-1/2" />
+      <Separator className="h-px flex-1" />
       {children && (
-        <span
-          className="etc-field-separator-content relative mx-auto block w-fit bg-background"
-          data-slot="field-separator-content"
-        >
-          {children}
-        </span>
+        <>
+          <span
+            className="etc-field-separator-content shrink-0"
+            data-slot="field-separator-content"
+          >
+            {children}
+          </span>
+          <Separator aria-hidden className="h-px flex-1" />
+        </>
       )}
     </div>
   )
