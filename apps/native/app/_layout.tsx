@@ -134,7 +134,14 @@ function StackLayout() {
         />
         <Stack.Screen
           name="japanese/word/[id]"
-          options={{ ...detailScreenOptions, title: "" }}
+          options={{
+            ...detailScreenOptions,
+            // Solid: the text would show through behind the two-line title.
+            headerTransparent: false,
+            headerBlurEffect: undefined,
+            headerStyle: { backgroundColor },
+            title: ""
+          }}
         />
         <Stack.Screen
           name="japanese/read"

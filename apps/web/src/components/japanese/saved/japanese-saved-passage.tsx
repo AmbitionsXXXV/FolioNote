@@ -156,7 +156,7 @@ export function JapaneseSavedPassage({ passageId }: { passageId: string }) {
         >
           <HugeiconsIcon className="size-5" icon={ArrowLeft01Icon} />
         </Link>
-        <div className="min-w-0 flex-1">
+        <div className="w-[calc(100%-3rem)] sm:w-auto sm:min-w-0 sm:flex-1">
           <h1 className="truncate text-xl font-semibold" lang="ja">
             {passage.sourceTitle}
           </h1>

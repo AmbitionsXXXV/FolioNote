@@ -6,7 +6,14 @@ import { Stack, useLocalSearchParams, useRouter } from "expo-router"
 import { Button, cn, Skeleton, useThemeColor } from "heroui-native"
 import { useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
-import { Alert, FlatList, Linking, Text, View } from "react-native"
+import {
+  Alert,
+  FlatList,
+  Linking,
+  Text,
+  useWindowDimensions,
+  View
+} from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { JapaneseRuby } from "@/components/japanese/japanese-ruby"
@@ -19,8 +26,8 @@ type PassageLine = Awaited<
 >["passage"]["lines"][number]
 
 const LINE_FONT_SIZE = 20
-/** Room for the button that floats over the end of the text. */
-const FOOTER_HEIGHT = 84
+/** The header button on each side, with its margin and a gap to the title. */
+const HEADER_SIDE_WIDTH = 76
 
 function LineText({
   line,
@@ -82,8 +89,14 @@ function LineText({
 }
 
 function HeaderTitle({ title, meta }: { title: string; meta: string }) {
+  const { width } = useWindowDimensions()
   return (
-    <View className="items-center">
+    // The native header lets a long title run under its buttons, and moves it
+    // off centre when its width changes.
+    <View
+      className="items-center"
+      style={{ width: width - HEADER_SIDE_WIDTH * 2 }}
+    >
       <Text
         accessibilityRole="header"
         className="text-base font-semibold text-foreground"
@@ -91,7 +104,9 @@ function HeaderTitle({ title, meta }: { title: string; meta: string }) {
       >
         {title}
       </Text>
-      <Text className="text-xs text-muted tabular-nums">{meta}</Text>
+      <Text className="text-xs text-muted tabular-nums" numberOfLines={1}>
+        {meta}
+      </Text>
     </View>
   )
 }
@@ -131,7 +146,7 @@ export default function SavedPassageScreen() {
     return (
       <View
         className="flex-1 gap-5 bg-background px-5"
-        style={{ paddingTop: insets.top + 72 }}
+        style={{ paddingTop: 24 }}
       >
         <Skeleton className="h-6 w-5/6 rounded-md" />
         <Skeleton className="h-6 w-2/3 rounded-md" />
@@ -210,10 +225,11 @@ export default function SavedPassageScreen() {
       </Stack.Toolbar>
 
       <FlatList
+        className="flex-1"
         contentContainerStyle={{
           paddingHorizontal: 20,
           paddingTop: 12,
-          paddingBottom: FOOTER_HEIGHT
+          paddingBottom: 12
         }}
         contentInsetAdjustmentBehavior="automatic"
         data={passage.lines}
@@ -247,8 +263,8 @@ export default function SavedPassageScreen() {
       />
 
       <View
-        className="absolute inset-x-4"
-        style={{ bottom: Math.max(insets.bottom, 16) }}
+        className="bg-background px-4 pt-3"
+        style={{ paddingBottom: Math.max(insets.bottom, 16) }}
       >
         <Button
           className="rounded-full"

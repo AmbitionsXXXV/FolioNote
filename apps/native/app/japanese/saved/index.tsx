@@ -23,6 +23,15 @@ type PassageKind = Exclude<SavedTab, "word">
 
 const PAGE_SIZE = 50
 
+interface SavedRows {
+  rows: SavedRow[]
+  isPending: boolean
+  isError: boolean
+  isRefreshing: boolean
+  onEndReached: () => void
+  onRefresh: () => void
+}
+
 interface SavedRow {
   key: string
   content: ReactNode
@@ -38,15 +47,7 @@ function SavedList({
   isRefreshing,
   onEndReached,
   onRefresh
-}: {
-  header: ReactNode
-  rows: SavedRow[]
-  isPending: boolean
-  isError: boolean
-  isRefreshing: boolean
-  onEndReached: () => void
-  onRefresh: () => void
-}) {
+}: SavedRows & { header: ReactNode }) {
   const { t } = useTranslation()
   const mutedColor = useThemeColor("muted")
 
@@ -116,22 +117,21 @@ function SavedList({
   )
 }
 
-function PassageList({
-  kind,
-  header
-}: {
-  kind: PassageKind
-  header: ReactNode
-}) {
+function usePassageRows(kind: PassageKind | null): SavedRows {
   const router = useRouter()
   const passageMeta = usePassageMeta()
-  const query = useInfiniteQuery(
-    orpc.passages.list.infiniteOptions({
-      input: (offset: number) => ({ kind, offset, limit: PAGE_SIZE }),
+  const query = useInfiniteQuery({
+    ...orpc.passages.list.infiniteOptions({
+      input: (offset: number) => ({
+        kind: kind ?? undefined,
+        offset,
+        limit: PAGE_SIZE
+      }),
       initialPageParam: 0,
       getNextPageParam: (last) => last.nextOffset ?? undefined
-    })
-  )
+    }),
+    enabled: kind !== null
+  })
   const passages = query.data?.pages.flatMap((page) => page.passages) ?? []
 
   const rows = passages.map((passage): SavedRow => {
@@ -176,26 +176,26 @@ function PassageList({
     }
   })
 
-  return (
-    <SavedList
-      header={header}
-      isError={query.isError}
-      isPending={query.isPending}
-      isRefreshing={query.isRefetching && !query.isFetchingNextPage}
-      onEndReached={() => {
-        if (query.hasNextPage && !query.isFetching) void query.fetchNextPage()
-      }}
-      onRefresh={() => {
-        void query.refetch()
-      }}
-      rows={rows}
-    />
-  )
+  return {
+    isError: query.isError,
+    isPending: query.isPending,
+    isRefreshing: query.isRefetching && !query.isFetchingNextPage,
+    onEndReached: () => {
+      if (query.hasNextPage && !query.isFetching) void query.fetchNextPage()
+    },
+    onRefresh: () => {
+      void query.refetch()
+    },
+    rows
+  }
 }
 
-function WordList({ header }: { header: ReactNode }) {
+function useWordRows(enabled: boolean): SavedRows {
   const router = useRouter()
-  const notebook = useQuery(orpc.japanese.notebook.summary.queryOptions())
+  const notebook = useQuery({
+    ...orpc.japanese.notebook.summary.queryOptions(),
+    enabled
+  })
   const lexiconId = notebook.data?.id
   const query = useInfiniteQuery({
     ...orpc.japanese.lexicons.get.infiniteOptions({
@@ -208,7 +208,7 @@ function WordList({ header }: { header: ReactNode }) {
       initialPageParam: undefined,
       getNextPageParam: (last) => last.nextCursor ?? undefined
     }),
-    enabled: lexiconId !== undefined
+    enabled: enabled && lexiconId !== undefined
   })
   const entries = query.data?.pages.flatMap((page) => page.entries) ?? []
 
@@ -246,22 +246,19 @@ function WordList({ header }: { header: ReactNode }) {
     }
   })
 
-  return (
-    <SavedList
-      header={header}
-      isError={notebook.isError || query.isError}
-      isPending={notebook.isPending || (Boolean(lexiconId) && query.isPending)}
-      isRefreshing={query.isRefetching && !query.isFetchingNextPage}
-      onEndReached={() => {
-        if (query.hasNextPage && !query.isFetching) void query.fetchNextPage()
-      }}
-      onRefresh={() => {
-        void notebook.refetch()
-        if (lexiconId) void query.refetch()
-      }}
-      rows={rows}
-    />
-  )
+  return {
+    isError: notebook.isError || query.isError,
+    isPending: notebook.isPending || (Boolean(lexiconId) && query.isPending),
+    isRefreshing: query.isRefetching && !query.isFetchingNextPage,
+    onEndReached: () => {
+      if (query.hasNextPage && !query.isFetching) void query.fetchNextPage()
+    },
+    onRefresh: () => {
+      void notebook.refetch()
+      if (lexiconId) void query.refetch()
+    },
+    rows
+  }
 }
 
 /** Everything saved while listening: whole pieces, dialogues, lines and words. */
@@ -273,6 +270,8 @@ export default function SavedScreen() {
     orpc.passages.list.queryOptions({ input: { limit: 1 } })
   )
   const tab = picked ?? latest.data?.passages[0]?.kind ?? "whole"
+  const passages = usePassageRows(tab === "word" ? null : tab)
+  const words = useWordRows(tab === "word")
 
   const header = (
     <View
@@ -306,9 +305,6 @@ export default function SavedScreen() {
     </View>
   )
 
-  return tab === "word" ? (
-    <WordList header={header} />
-  ) : (
-    <PassageList header={header} key={tab} kind={tab} />
-  )
+  // One list for all tabs: a new one would make the large title jump.
+  return <SavedList header={header} {...(tab === "word" ? words : passages)} />
 }
