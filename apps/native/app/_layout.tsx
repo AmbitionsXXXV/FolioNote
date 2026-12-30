@@ -4,6 +4,7 @@ import { useFonts } from "expo-font"
 import { isLiquidGlassAvailable } from "expo-glass-effect"
 import { Stack } from "expo-router"
 import * as SplashScreen from "expo-splash-screen"
+import { StatusBar } from "expo-status-bar"
 import { HeroUINativeProvider, useThemeColor } from "heroui-native"
 import type { ComponentProps } from "react"
 import { useEffect, useState } from "react"
@@ -178,6 +179,12 @@ function StackLayout() {
   )
 }
 
+/** Follows the theme picked in the app, which can differ from the system's. */
+function ThemedStatusBar() {
+  const { isDark } = useAppTheme()
+  return <StatusBar style={isDark ? "light" : "dark"} />
+}
+
 export default function Layout() {
   const [loaded, error] = useFonts({
     LeckerliOne: require("@/assets/fonts/LeckerliOne.ttf")
@@ -202,6 +209,7 @@ export default function Layout() {
               <LocalModeProvider>
                 <DataServiceProvider>
                   <HeroUINativeProvider>
+                    <ThemedStatusBar />
                     <StackLayout />
                     <FirstLaunchHandler />
                     <OnboardingDraftApplier />

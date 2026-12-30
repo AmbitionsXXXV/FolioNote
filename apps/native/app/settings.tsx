@@ -270,7 +270,7 @@ function AppearanceSection({ isLight, onToggle }: AppearanceSectionProps) {
       </Text>
 
       <PressableFeedback
-        className="mb-3 rounded-3xl bg-[#FFFBFF] p-4 dark:bg-[#3f324a]"
+        className="mb-3 rounded-3xl bg-surface p-4"
         onPress={onToggle}
       >
         <View className="flex-row items-center">
@@ -360,7 +360,7 @@ function LanguageSection({ currentLanguage, onPress }: LanguageSectionProps) {
       </Text>
 
       <PressableFeedback
-        className="mb-3 rounded-2xl bg-[#FFFBFF] p-4 dark:bg-[#3f324a]"
+        className="mb-3 rounded-2xl bg-surface p-4"
         onPress={onPress}
       >
         <View className="flex-row items-center">
@@ -407,7 +407,7 @@ function DangerZoneSection({
 
       {/* Sign Out */}
       <PressableFeedback
-        className="mb-3 rounded-2xl border border-danger/30 bg-[#FFFBFF] p-4 dark:bg-[#3f324a]"
+        className="mb-3 rounded-2xl border border-danger/30 bg-surface p-4"
         isDisabled={isSigningOut}
         onPress={onSignOutPress}
       >
@@ -431,7 +431,7 @@ function DangerZoneSection({
 
       {/* Delete Account */}
       <PressableFeedback
-        className="mb-3 rounded-2xl border border-danger/30 bg-[#FFFBFF] p-4 opacity-50 dark:bg-[#3f324a]"
+        className="mb-3 rounded-2xl border border-danger/30 bg-surface p-4 opacity-50"
         isDisabled
       >
         <View className="flex-row items-center">

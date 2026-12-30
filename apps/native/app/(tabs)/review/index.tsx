@@ -77,10 +77,7 @@ function ReviewSessionView({
     <Container className="flex-1">
       <View className="flex-1 p-4">
         <View className="mb-4 flex-row items-center justify-between">
-          <Button
-            className="flex-row items-center active:opacity-70"
-            onPress={onEndReview}
-          >
+          <Button className="-ml-3 px-3" onPress={onEndReview} variant="ghost">
             <HugeiconsIcon color={mutedColor} icon={Cancel01Icon} size={24} />
             <Text className="ml-2 text-muted">{t("review.endReview")}</Text>
           </Button>
