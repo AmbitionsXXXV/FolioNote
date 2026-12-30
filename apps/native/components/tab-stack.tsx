@@ -64,7 +64,8 @@ export function TabStack({ children }: { children?: React.ReactNode }) {
           fullScreenGestureEnabled: !isLiquidGlass,
           contentStyle: {
             backgroundColor
-          }
+          },
+          statusBarStyle: isDark ? "light" : "dark"
         }}
       >
         {children}

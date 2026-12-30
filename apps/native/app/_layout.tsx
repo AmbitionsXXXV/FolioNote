@@ -114,7 +114,14 @@ function StackLayout() {
   return (
     // The card colour behind every root screen, so switching from sign-up
     // to the tabs never shows the default white in dark mode.
-    <Stack screenOptions={{ contentStyle: { backgroundColor } }}>
+    <Stack
+      screenOptions={{
+        contentStyle: { backgroundColor },
+        // On iOS each native screen picks its own clock colour, and its
+        // default follows the system theme, not the one chosen in the app.
+        statusBarStyle: isDark ? "light" : "dark"
+      }}
+    >
       {/* Protected routes for authenticated users or local mode */}
       <Stack.Protected guard={canAccessApp}>
         <Stack.Screen
