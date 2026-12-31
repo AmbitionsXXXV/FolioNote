@@ -77,7 +77,8 @@ const getORPCClient = createIsomorphicFn()
   )
   .client((): RouterClient<typeof appRouter> => {
     const link = new RPCLink({
-      url: `${getServerUrl()}/rpc`,
+      origin: getServerUrl(),
+      url: "/rpc/v2",
       async fetch(rpcUrl, options) {
         const response = await globalThis.fetch(rpcUrl, {
           ...options,
