@@ -1,4 +1,3 @@
-import { createContext } from "@folionote/api/context"
 import { appRouter } from "@folionote/api/routers/index"
 import { createORPCClient } from "@orpc/client"
 import { RPCLink } from "@orpc/client/fetch"
@@ -72,12 +71,17 @@ export const queryClient = new QueryClient({
 const getORPCClient = createIsomorphicFn()
   .server(() =>
     createRouterClient(appRouter, {
-      context: async ({ req }) => createContext({ context: req })
+      // No request reaches this client, so a call made while rendering on the
+      // server can't be signed in. It fails here and the browser fetches it.
+      context: () => {
+        throw new Error("API calls are only available in the browser")
+      }
     })
   )
   .client((): RouterClient<typeof appRouter> => {
     const link = new RPCLink({
-      url: `${getServerUrl()}/rpc`,
+      origin: getServerUrl(),
+      url: "/rpc/v2",
       async fetch(rpcUrl, options) {
         const response = await globalThis.fetch(rpcUrl, {
           ...options,

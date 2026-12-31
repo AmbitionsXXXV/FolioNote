@@ -55,7 +55,7 @@ export function EntryTags({ entryId, ref }: EntryTagsProps) {
   // Fetch all user tags
   const { data: allTags = [] } = useQuery<Tag[]>({
     queryKey: ["tags"],
-    queryFn: () => orpc.tags.list.call({})
+    queryFn: () => orpc.tags.list.call()
   })
 
   // Add tag mutation

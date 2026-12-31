@@ -1,11 +1,6 @@
 import { ONE_MINUTE_MS, ONE_WEEK_MS } from "@folionote/constants"
 import { ORPCError } from "@orpc/server"
-import type {
-  ErrorMap,
-  Meta,
-  Middleware,
-  ORPCErrorConstructorMap
-} from "@orpc/server"
+import type { ErrorMap, Middleware } from "@orpc/server"
 
 import type { Context } from "../context"
 import { getRedisClient } from "./redis"
@@ -239,8 +234,7 @@ export type RateLimitMiddleware = Middleware<
   RateLimitedContext,
   unknown,
   unknown,
-  ORPCErrorConstructorMap<ErrorMap>,
-  Meta
+  ErrorMap
 >
 
 /**

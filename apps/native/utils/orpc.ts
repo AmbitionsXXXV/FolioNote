@@ -15,7 +15,8 @@ export const queryClient = new QueryClient({
 })
 
 export const link = new RPCLink({
-  url: `${process.env.EXPO_PUBLIC_SERVER_URL}/rpc`,
+  origin: process.env.EXPO_PUBLIC_SERVER_URL,
+  url: "/rpc/v2",
   async headers() {
     const headers = new Map<string, string>()
     const cookies = await authClient.getCookie()

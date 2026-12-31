@@ -65,11 +65,11 @@ catalog:
   "@mastra/core": ^1.89.0
   "@mastra/memory": ^1.44.0
   "@mastra/rag": ^2.8.3
-  "@orpc/client": ^1.17.3
-  "@orpc/openapi": ^1.17.3
-  "@orpc/server": ^1.17.3
-  "@orpc/tanstack-query": ^1.17.3
-  "@orpc/zod": ^1.17.3
+  "@orpc/client": ^2.0.1
+  "@orpc/openapi": ^2.0.1
+  "@orpc/server": ^2.0.1
+  "@orpc/tanstack-query": ^2.0.1
+  "@orpc/zod": ^2.0.1
   "@tanstack/react-form": ^1.33.6
   "@tanstack/react-query": ^5.108.7
   "@tanstack/react-table": "^9.3.1"
@@ -238,6 +238,17 @@ minimumReleaseAgeExclude:
   - "@aws-sdk/nested-clients@3.998.4"
   - "@aws-sdk/token-providers@3.1175.0"
   - fumadocs-core@16.19.6
+  - "@openapi-spec/downgrader@0.12.0"
+  - "@openapi-spec/router@0.12.0"
+  - "@openapi-spec/types@0.12.0"
+  - "@orpc/client@2.0.1"
+  - "@orpc/contract@2.0.1"
+  - "@orpc/json-schema@2.0.1"
+  - "@orpc/openapi@2.0.1"
+  - "@orpc/server@2.0.1"
+  - "@orpc/shared@2.0.1"
+  - "@orpc/tanstack-query@2.0.1"
+  - "@orpc/zod@2.0.1"
   - fumadocs-ui@16.19.6
   - undici@8.13.1
   - i18next@27.2.3
