@@ -278,14 +278,14 @@ export function SearchFilters({
   // Fetch tags - API returns array directly
   const { data: tagsData = [] } = useQuery({
     queryKey: ["tags"],
-    queryFn: () => orpc.tags.list.call({})
+    queryFn: () => orpc.tags.list.call()
   })
   const tags = tagsData as Tag[]
 
   // Fetch sources - API returns paginated response
   const { data: sourcesData } = useQuery({
     queryKey: ["sources"],
-    queryFn: () => orpc.sources.list.call({})
+    queryFn: () => orpc.sources.list.call()
   })
   const sources = (sourcesData?.items ?? []) as Source[]
 
@@ -481,14 +481,14 @@ export function ActiveFilterBadges({
   // Fetch tags - API returns array directly
   const { data: tagsData = [] } = useQuery({
     queryKey: ["tags"],
-    queryFn: () => orpc.tags.list.call({})
+    queryFn: () => orpc.tags.list.call()
   })
   const tags = tagsData as Tag[]
 
   // Fetch sources - API returns paginated response
   const { data: sourcesData } = useQuery({
     queryKey: ["sources"],
-    queryFn: () => orpc.sources.list.call({})
+    queryFn: () => orpc.sources.list.call()
   })
   const sources = (sourcesData?.items ?? []) as Source[]
 
