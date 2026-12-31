@@ -285,7 +285,7 @@ export function SearchFilters({
   // Fetch sources - API returns paginated response
   const { data: sourcesData } = useQuery({
     queryKey: ["sources"],
-    queryFn: () => orpc.sources.list.call()
+    queryFn: () => orpc.sources.list.call({})
   })
   const sources = (sourcesData?.items ?? []) as Source[]
 
@@ -488,7 +488,7 @@ export function ActiveFilterBadges({
   // Fetch sources - API returns paginated response
   const { data: sourcesData } = useQuery({
     queryKey: ["sources"],
-    queryFn: () => orpc.sources.list.call()
+    queryFn: () => orpc.sources.list.call({})
   })
   const sources = (sourcesData?.items ?? []) as Source[]
 
