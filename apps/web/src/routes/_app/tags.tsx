@@ -62,7 +62,7 @@ export const Route = createFileRoute("/_app/tags")({
   loader: ({ context: { queryClient } }) => {
     queryClient.ensureQueryData({
       queryKey: ["tags"],
-      queryFn: () => orpc.tags.list.call({})
+      queryFn: () => orpc.tags.list.call()
     })
   },
   component: TagsPage
@@ -92,7 +92,7 @@ function TagsPage() {
     refetch
   } = useQuery({
     queryKey: ["tags"],
-    queryFn: () => orpc.tags.list.call({})
+    queryFn: () => orpc.tags.list.call()
   })
   const tags = tagsData ?? []
 

@@ -4,7 +4,7 @@ import app from "../../src/index"
 
 describe("RPC Handler Integration", () => {
   it("handles health check RPC call", async () => {
-    const req = new Request("http://localhost/rpc/healthCheck", {
+    const req = new Request("http://localhost/rpc/v2/healthCheck", {
       method: "POST",
       headers: { "Content-Type": "application/json" }
     })
@@ -18,7 +18,7 @@ describe("RPC Handler Integration", () => {
   })
 
   it("rejects protected RPC without auth", async () => {
-    const req = new Request("http://localhost/rpc/privateData", {
+    const req = new Request("http://localhost/rpc/v2/privateData", {
       method: "POST",
       headers: { "Content-Type": "application/json" }
     })
@@ -30,7 +30,7 @@ describe("RPC Handler Integration", () => {
   })
 
   it("returns 404 for non-existent RPC", async () => {
-    const req = new Request("http://localhost/rpc/nonExistent", {
+    const req = new Request("http://localhost/rpc/v2/nonExistent", {
       method: "POST",
       headers: { "Content-Type": "application/json" }
     })
