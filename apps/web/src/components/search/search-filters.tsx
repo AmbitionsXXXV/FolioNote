@@ -278,7 +278,7 @@ export function SearchFilters({
   // Fetch tags - API returns array directly
   const { data: tagsData = [] } = useQuery({
     queryKey: ["tags"],
-    queryFn: () => orpc.tags.list.call({})
+    queryFn: () => orpc.tags.list.call()
   })
   const tags = tagsData as Tag[]
 
@@ -481,7 +481,7 @@ export function ActiveFilterBadges({
   // Fetch tags - API returns array directly
   const { data: tagsData = [] } = useQuery({
     queryKey: ["tags"],
-    queryFn: () => orpc.tags.list.call({})
+    queryFn: () => orpc.tags.list.call()
   })
   const tags = tagsData as Tag[]
 

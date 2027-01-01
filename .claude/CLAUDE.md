@@ -97,7 +97,7 @@ The API is built with **oRPC**, which provides end-to-end type safety between cl
 
 **Server integration** (`apps/server/src/index.ts`):
 
-- Uses `RPCHandler` for type-safe RPC calls at `/rpc/*`
+- Uses `RPCHandler` for type-safe RPC calls at `/rpc/v2/*`; `/rpc/*` serves clients built with oRPC v1 (`legacy-rpc.ts`)
 - Uses `OpenAPIHandler` for OpenAPI documentation at `/api-reference/*`
 - Hono middleware handles CORS, logging, and Better Auth at `/api/auth/*`
 

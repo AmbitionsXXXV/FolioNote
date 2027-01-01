@@ -3,11 +3,12 @@ import { appRouter } from "@folionote/api/routers/index"
 import { auth } from "@folionote/auth"
 import { defaultLanguage, supportedLanguages } from "@folionote/locales"
 import { createHonoLogger, createLogger } from "@folionote/log"
+import { OpenAPIGenerator } from "@orpc/openapi"
 import { OpenAPIHandler } from "@orpc/openapi/fetch"
-import { OpenAPIReferencePlugin } from "@orpc/openapi/plugins"
+import { OpenAPIReferenceHandlerPlugin } from "@orpc/openapi/plugins"
 import { onError } from "@orpc/server"
 import { RPCHandler } from "@orpc/server/fetch"
-import { ZodToJsonSchemaConverter } from "@orpc/zod/zod4"
+import { ZodToJsonSchemaConverter } from "@orpc/zod"
 import { Hono } from "hono"
 import { cors } from "hono/cors"
 import { languageDetector } from "hono/language"
@@ -19,6 +20,7 @@ import { routePath } from "hono/route"
 import { timeout } from "hono/timeout"
 
 import { env } from "./env"
+import { createLegacyRpcHandler } from "./legacy-rpc"
 import { registerRoutes } from "./routes"
 import { recordTiming } from "./services/perf-metrics"
 import { isAllowedOrigin } from "./utils/allowed-origin"
@@ -110,6 +112,10 @@ app.use("*", async (c, next) => {
 // Auth handler
 app.on(["POST", "GET"], "/api/auth/*", (c) => auth.handler(c.req.raw))
 
+/** Where oRPC v2 clients call; v1 clients still call /rpc (legacy-rpc.ts). */
+const RPC_PREFIX = "/rpc/v2"
+const API_REFERENCE_PREFIX = "/api-reference"
+
 /**
  * oRPC client interceptor: time every procedure call by its router path
  * (e.g. `rpc.entries.list`). Errors still propagate; they are only counted.
@@ -137,10 +143,20 @@ const timeProcedure: NonNullable<
 ]
 
 // oRPC handlers
+const openAPIGenerator = new OpenAPIGenerator({
+  converters: [new ZodToJsonSchemaConverter()]
+})
+
 export const apiHandler = new OpenAPIHandler(appRouter, {
   plugins: [
-    new OpenAPIReferencePlugin({
-      schemaConverters: [new ZodToJsonSchemaConverter()]
+    new OpenAPIReferenceHandlerPlugin({
+      spec: () =>
+        openAPIGenerator.generate(appRouter, {
+          base: {
+            info: { title: "API Reference", version: "0.0.0" },
+            servers: [{ url: API_REFERENCE_PREFIX }]
+          }
+        })
     })
   ],
   clientInterceptors: timeProcedure,
@@ -151,14 +167,18 @@ export const apiHandler = new OpenAPIHandler(appRouter, {
   ]
 })
 
-export const rpcHandler = new RPCHandler(appRouter, {
+const rpcHandlerOptions = {
   clientInterceptors: timeProcedure,
   interceptors: [
     onError((error) => {
       log.error("RPC error:", error)
     })
   ]
-})
+}
+
+export const rpcHandler = new RPCHandler(appRouter, rpcHandlerOptions)
+
+const legacyRpcHandler = createLegacyRpcHandler(appRouter, rpcHandlerOptions)
 
 // RPC/API middleware
 app.use("/*", async (c, next) => {
@@ -176,17 +196,16 @@ app.use("/*", async (c, next) => {
 
   c.header("Vary", "Accept-Language, X-Locale")
 
-  const rpcResult = await rpcHandler.handle(c.req.raw, {
-    prefix: "/rpc",
-    context
-  })
+  const rpcResult = c.req.path.startsWith(`${RPC_PREFIX}/`)
+    ? await rpcHandler.handle(c.req.raw, { prefix: RPC_PREFIX, context })
+    : await legacyRpcHandler.handle(c.req.raw, { prefix: "/rpc", context })
 
   if (rpcResult.matched) {
     return c.newResponse(rpcResult.response.body, rpcResult.response)
   }
 
   const apiResult = await apiHandler.handle(c.req.raw, {
-    prefix: "/api-reference",
+    prefix: API_REFERENCE_PREFIX,
     context
   })
 

@@ -9,7 +9,8 @@ const MAX_MEANINGS = 3
 /** Uses the browser's own FolioNote sign-in; the extension stores no login. */
 const client: AppRouterClient = createORPCClient(
   new RPCLink({
-    url: `${SERVER_URL}/rpc`,
+    origin: SERVER_URL,
+    url: "/rpc/v2",
     fetch: (request, init) =>
       globalThis.fetch(request, { ...init, credentials: "include" })
   })

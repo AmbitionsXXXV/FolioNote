@@ -167,7 +167,8 @@ End-to-end type-safe API between client and server.
 
 Server exposes:
 
-- `/rpc/*` - Type-safe RPC calls (RPCHandler)
+- `/rpc/v2/*` - Type-safe RPC calls (RPCHandler)
+- `/rpc/*` - The same procedures for clients built with oRPC v1 (`apps/server/src/legacy-rpc.ts`)
 - `/api-reference/*` - OpenAPI documentation
 - `/api/auth/*` - Better Auth endpoints
 

@@ -39,7 +39,7 @@ export function useAiModelCatalog() {
   const { data, isLoading, isPlaceholderData, isError, error, refetch } =
     useQuery<ModelCatalog>({
       queryKey: MODEL_CATALOG_QUERY_KEY,
-      queryFn: () => orpc.ai.getModelCatalog.call({}),
+      queryFn: () => orpc.ai.getModelCatalog.call(),
       placeholderData: DEFAULT_CATALOG,
       staleTime: 30_000 // Cache for 30 seconds
     })
