@@ -77,10 +77,7 @@ function ReviewSessionView({
     <Container className="flex-1">
       <View className="flex-1 p-4">
         <View className="mb-4 flex-row items-center justify-between">
-          <Button
-            className="flex-row items-center active:opacity-70"
-            onPress={onEndReview}
-          >
+          <Button className="-ml-3 px-3" onPress={onEndReview} variant="ghost">
             <HugeiconsIcon color={mutedColor} icon={Cancel01Icon} size={24} />
             <Text className="ml-2 text-muted">{t("review.endReview")}</Text>
           </Button>
@@ -171,8 +168,7 @@ export default function ReviewScreen() {
     data: queueItems,
     isLoading,
     isError: isQueueError,
-    refetch,
-    isRefetching
+    refetch
   } = useQuery({
     queryKey: ["review", "queue", currentRule],
     // Only the queue: today's stats come from their own query, so a failing
@@ -189,6 +185,18 @@ export default function ReviewScreen() {
     // Switching scope keeps the page and swaps the list in place.
     placeholderData: keepPreviousData
   })
+
+  // Only a pull shows the spinner. Loading a newly chosen scope also counts
+  // as a refetch, and opening the refresh control then pushed the page down.
+  const [isPullRefreshing, setIsPullRefreshing] = useState(false)
+  const pullToRefresh = async () => {
+    setIsPullRefreshing(true)
+    try {
+      await queryClient.invalidateQueries({ queryKey: ["review"] })
+    } finally {
+      setIsPullRefreshing(false)
+    }
+  }
 
   // Same keys as the Today tab, so both read one cache.
   const { data: dueStats } = useQuery({
@@ -327,10 +335,11 @@ export default function ReviewScreen() {
         refreshControl={
           <RefreshControl
             onRefresh={() => {
-              refetch()
-              queryClient.invalidateQueries({ queryKey: ["review"] })
+              pullToRefresh().catch((error: unknown) => {
+                console.warn("[Review] Refresh failed:", error)
+              })
             }}
-            refreshing={isRefetching}
+            refreshing={isPullRefreshing}
             tintColor={accentColor}
           />
         }

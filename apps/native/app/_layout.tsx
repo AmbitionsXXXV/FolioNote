@@ -4,6 +4,7 @@ import { useFonts } from "expo-font"
 import { isLiquidGlassAvailable } from "expo-glass-effect"
 import { Stack } from "expo-router"
 import * as SplashScreen from "expo-splash-screen"
+import { StatusBar } from "expo-status-bar"
 import { HeroUINativeProvider, useThemeColor } from "heroui-native"
 import type { ComponentProps } from "react"
 import { useEffect, useState } from "react"
@@ -115,7 +116,14 @@ function StackLayout() {
   return (
     // The card colour behind every root screen, so switching from sign-up
     // to the tabs never shows the default white in dark mode.
-    <Stack screenOptions={{ contentStyle: { backgroundColor } }}>
+    <Stack
+      screenOptions={{
+        contentStyle: { backgroundColor },
+        // On iOS each native screen picks its own clock colour, and its
+        // default follows the system theme, not the one chosen in the app.
+        statusBarStyle: isDark ? "light" : "dark"
+      }}
+    >
       {/* Protected routes for authenticated users or local mode */}
       <Stack.Protected guard={canAccessApp}>
         <Stack.Screen
@@ -200,6 +208,12 @@ function StackLayout() {
   )
 }
 
+/** Follows the theme picked in the app, which can differ from the system's. */
+function ThemedStatusBar() {
+  const { isDark } = useAppTheme()
+  return <StatusBar style={isDark ? "light" : "dark"} />
+}
+
 export default function Layout() {
   const [loaded, error] = useFonts({
     LeckerliOne: require("@/assets/fonts/LeckerliOne.ttf")
@@ -224,6 +238,7 @@ export default function Layout() {
               <LocalModeProvider>
                 <DataServiceProvider>
                   <HeroUINativeProvider>
+                    <ThemedStatusBar />
                     <StackLayout />
                     <FirstLaunchHandler />
                     <OnboardingDraftApplier />

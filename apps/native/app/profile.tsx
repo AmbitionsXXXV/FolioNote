@@ -128,7 +128,7 @@ export default function ProfileScreen() {
 
           {/* Edit Photo Button */}
           <PressableFeedback
-            className="mt-4 flex-row items-center gap-2 rounded-full bg-[#FFFBFF] px-4 py-2 shadow-lg dark:bg-[#3f324a]"
+            className="mt-4 flex-row items-center gap-2 rounded-full bg-surface px-4 py-2 shadow-lg"
             onPress={handleEditPhoto}
           >
             <HugeiconsIcon
@@ -146,7 +146,7 @@ export default function ProfileScreen() {
         <Card className="overflow-hidden p-0" variant="secondary">
           {/* Name Row */}
           <PressableFeedback
-            className="flex-row items-center justify-between bg-[#FFFBFF] px-4 py-3.5 dark:bg-[#3f324a]"
+            className="flex-row items-center justify-between bg-surface px-4 py-3.5"
             onPress={handleNamePress}
           >
             <PressableFeedback.Highlight />

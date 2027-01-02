@@ -41,6 +41,7 @@ export default function AuthLayout() {
             fontSize: 18
           },
           contentStyle: { backgroundColor },
+          statusBarStyle: isDark ? "light" : "dark",
           gestureEnabled: true,
           fullScreenGestureEnabled: true
         }}
