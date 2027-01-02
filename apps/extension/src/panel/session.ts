@@ -6,22 +6,40 @@ import type {
   PanelMessage
 } from "../shared/protocol"
 import { isSupportedUrl } from "../shared/site"
-import { Recognizer } from "./recognizer"
-import type { RecognizerStatus } from "./recognizer"
-import { allLines, heardRanges, placeLines, replaceChunk } from "./transcript"
+import type { TimeRange } from "../shared/timeline"
+import { CloudRecognizer } from "./cloud-recognizer"
+import { LocalRecognizer } from "./recognizer"
+import type { Recognizer, RecognizerStatus } from "./recognizer"
+import type { Turn } from "./speakers"
+import type { RecognizedLine } from "./speech"
+import { getStored, subscribeStored } from "./storage"
+import {
+  allLines,
+  allTurns,
+  heardRanges,
+  placeInVideo,
+  replaceChunk
+} from "./transcript"
 import type { TranscriptChunk, TranscriptLine } from "./transcript"
+import { VoiceListener } from "./voice-listener"
 
 export interface SessionState {
   videoUrl: string
   title: string
   hasVideo: boolean
   time: number
+  duration: number
   paused: boolean
   rate: number
   lines: TranscriptLine[]
+  turns: Turn[]
+  /** Stretches of the video that have been recognized. */
+  heard: TimeRange[]
   /** Audio is on its way to becoming lines. */
   recognizing: boolean
   recognizer: RecognizerStatus
+  /** Whisper models found on this Mac; empty until the program has started. */
+  localModels: string[]
   captureFailed: boolean
 }
 
@@ -30,11 +48,15 @@ const INITIAL: SessionState = {
   title: "",
   hasVideo: false,
   time: 0,
+  duration: 0,
   paused: true,
   rate: 1,
   lines: [],
+  turns: [],
+  heard: [],
   recognizing: false,
   recognizer: "off",
+  localModels: [],
   captureFailed: false
 }
 
@@ -52,7 +74,10 @@ export class Session {
   private state = INITIAL
   private readonly listeners = new Set<() => void>()
   private readonly tabId: number
-  private readonly recognizer: Recognizer
+  private recognizer: Recognizer | null = null
+  private readonly voices = new VoiceListener()
+  /** What the current recognizer was made from. */
+  private service = ""
   private port: chrome.runtime.Port | null = null
   private chunks: TranscriptChunk[] = []
   private visit = ""
@@ -61,10 +86,6 @@ export class Session {
 
   constructor(tabId: number) {
     this.tabId = tabId
-    this.recognizer = new Recognizer(() => {
-      this.update({ recognizer: this.recognizer.status })
-      void this.work()
-    })
   }
 
   readonly getState = (): SessionState => this.state
@@ -80,12 +101,48 @@ export class Session {
         void this.connectPage()
       }
     })
-    this.recognizer.connect()
+    const applySettings = () => {
+      this.useChosenService()
+      if (getStored("settings").speakers) this.voices.connect()
+      else this.voices.close()
+    }
+    applySettings()
+    subscribeStored(applySettings)
     await this.connectPage()
   }
 
   retryRecognizer(): void {
-    this.recognizer.connect()
+    this.recognizer?.connect()
+  }
+
+  /** Starts over with the service from the settings, if that has changed. */
+  private useChosenService(): void {
+    const { service, models } = getStored("transcribe")
+    const model = models[service]
+    const key = service === "local" ? "" : getStored("keys")[service]
+    const chosen = JSON.stringify([service, model, key])
+    if (chosen === this.service) return
+    this.service = chosen
+    this.recognizer?.close()
+
+    const recognizer =
+      service === "local"
+        ? new LocalRecognizer(model, () => {
+            if (recognizer !== this.recognizer) return
+            const { models: localModels } = recognizer as LocalRecognizer
+            if (localModels.length > 0) this.update({ localModels })
+            this.showStatus()
+          })
+        : new CloudRecognizer(service, model, key, () => {
+            if (recognizer === this.recognizer) this.showStatus()
+          })
+    this.recognizer = recognizer
+    recognizer.connect()
+  }
+
+  private showStatus(): void {
+    this.update({ recognizer: this.recognizer?.status ?? "off" })
+    void this.work()
   }
 
   send(message: PanelMessage): void {
@@ -124,7 +181,9 @@ export class Session {
       hasVideo: false,
       captureFailed: false,
       recognizing: false,
-      lines: allLines(this.chunks)
+      lines: allLines(this.chunks),
+      turns: allTurns(this.chunks),
+      heard: heardRanges(this.chunks)
     })
 
     await chrome.scripting.executeScript({
@@ -151,8 +210,8 @@ export class Session {
         break
       }
       case "time": {
-        const { time, paused, rate } = message
-        this.update({ time, paused, rate })
+        const { time, duration, paused, rate } = message
+        this.update({ time, duration, paused, rate })
         break
       }
       case "audio": {
@@ -173,7 +232,8 @@ export class Session {
 
   /** One chunk at a time: Whisper would only run them one by one anyway. */
   private async work(): Promise<void> {
-    if (this.working || this.recognizer.status !== "ready") return
+    const { recognizer } = this
+    if (this.working || recognizer?.status !== "ready") return
     const next = this.queue.shift()
     if (!next) {
       this.update({ recognizing: false })
@@ -183,10 +243,13 @@ export class Session {
     this.update({ recognizing: true })
     try {
       const { chunk, visit } = next
-      const heard = chunk.silent
-        ? []
-        : await this.recognizer.recognize(chunk.pcm)
-      if (visit === this.visit) await this.keep(chunk, visit, heard)
+      const [heard, turns] = chunk.silent
+        ? [[], []]
+        : await Promise.all([
+            recognizer.recognize(chunk.pcm),
+            this.voices.listen(chunk.pcm)
+          ])
+      if (visit === this.visit) await this.keep(chunk, visit, heard, turns)
     } catch (error) {
       console.error("Recognition failed:", error)
       // Not heard after all: playing this part again gets another try.
@@ -200,16 +263,22 @@ export class Session {
   private async keep(
     chunk: AudioChunk,
     visit: string,
-    heard: Parameters<typeof placeLines>[1]
+    heard: RecognizedLine[],
+    turns: Turn[]
   ): Promise<void> {
     this.chunks = replaceChunk(this.chunks, {
       key: `${visit}:${chunk.id}`,
       start: chunk.start,
       end: chunk.end,
       partial: chunk.partial,
-      lines: placeLines(chunk, heard)
+      lines: placeInVideo(chunk, heard),
+      turns: placeInVideo(chunk, turns)
     })
-    this.update({ lines: allLines(this.chunks) })
+    this.update({
+      lines: allLines(this.chunks),
+      turns: allTurns(this.chunks),
+      heard: heardRanges(this.chunks)
+    })
     await chrome.storage.session.set({ [this.state.videoUrl]: this.chunks })
   }
 }

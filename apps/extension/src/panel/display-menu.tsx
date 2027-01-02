@@ -1,4 +1,4 @@
-import { Button, Label, Popover, Switch } from "@heroui/react"
+import { Button, Label, Popover, Separator, Switch } from "@heroui/react"
 import {
   ArrowRight01Icon,
   PreferenceHorizontalIcon
@@ -11,11 +11,16 @@ import { Icon, IconButton } from "./ui"
 
 const SWITCHES: { key: keyof Settings; label: string }[] = [
   { key: "furigana", label: "假名" },
+  { key: "translation", label: "翻译" },
   { key: "listenFirst", label: "先听后看" },
   { key: "pauseEachLine", label: "每句停一下" }
 ]
 
-export function DisplayMenu({ onOpenNames }: { onOpenNames: () => void }) {
+export function DisplayMenu({
+  onOpenSettings
+}: {
+  onOpenSettings: () => void
+}) {
   const settings = useStored("settings")
   const [isOpen, setIsOpen] = useState(false)
   return (
@@ -40,16 +45,17 @@ export function DisplayMenu({ onOpenNames }: { onOpenNames: () => void }) {
               </Switch.Content>
             </Switch>
           ))}
+          <Separator className="my-1" />
           <Button
             className="h-12 justify-between px-3 font-medium"
             fullWidth
             onPress={() => {
               setIsOpen(false)
-              onOpenNames()
+              onOpenSettings()
             }}
             variant="ghost"
           >
-            人名写法
+            设置
             <Icon icon={ArrowRight01Icon} size={18} />
           </Button>
         </Popover.Dialog>

@@ -77,6 +77,8 @@ function StackLayout() {
     // 非 Liquid Glass 环境使用模糊效果
     headerBlurEffect: isLiquidGlass ? undefined : blurEffect,
     headerTintColor: foregroundColor,
+    // Follows the app's theme; the default is light, with dark button icons.
+    headerUserInterfaceStyle: isDark ? "dark" : "light",
     headerTitleStyle: {
       fontFamily: "Inter_600SemiBold"
     },
@@ -141,6 +143,26 @@ function StackLayout() {
           options={{
             ...detailScreenOptions,
             title: t("japanese.reading.title")
+          }}
+        />
+        <Stack.Screen
+          name="japanese/saved/index"
+          options={{
+            ...detailScreenOptions,
+            headerLargeTitle: true,
+            headerLargeTitleShadowVisible: false,
+            title: t("japanese.saved.title")
+          }}
+        />
+        <Stack.Screen
+          name="japanese/saved/[id]"
+          options={{
+            ...detailScreenOptions,
+            // Solid: the text would show through behind the two-line title.
+            headerTransparent: false,
+            headerBlurEffect: undefined,
+            headerStyle: { backgroundColor },
+            title: ""
           }}
         />
         {/* Daily vocabulary: an immersive session plus two system form sheets. */}

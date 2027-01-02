@@ -88,6 +88,7 @@ import {
   userStreaks,
   userStreaksRelations
 } from "./schema/learning"
+import { savedPassages, savedPassagesRelations } from "./schema/saved-passages"
 import {
   studyMaterials,
   studyMaterialsRelations,
@@ -95,6 +96,8 @@ import {
   studySegmentsRelations
 } from "./schema/study-materials"
 
+export { savedPassages, savedPassagesRelations } from "./schema/saved-passages"
+export type { PassageLine, PassageWord } from "./schema/saved-passages"
 export {
   studyMaterials,
   studyMaterialsRelations,
@@ -124,6 +127,9 @@ const schema = {
   studyMaterialsRelations,
   studySegments,
   studySegmentsRelations,
+  // Saved lines, dialogues and whole pieces (收藏)
+  savedPassages,
+  savedPassagesRelations,
   // Learning record / streak
   learningActivities,
   learningActivitiesRelations,

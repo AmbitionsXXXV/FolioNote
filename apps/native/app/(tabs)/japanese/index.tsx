@@ -1,7 +1,8 @@
 import {
   BookOpen01Icon,
   CloudIcon,
-  NoteEditIcon
+  NoteEditIcon,
+  StarIcon
 } from "@hugeicons-pro/core-stroke-rounded"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { useLocalSearchParams, useRouter } from "expo-router"
@@ -168,6 +169,13 @@ function HubHome() {
           label={t("japanese.notebook.title")}
           onPress={() => router.push(WORD_BOOK_PATH as Href)}
           sublabel={t("japanese.notebook.listMeta")}
+        />
+        <RowSeparator />
+        <GroupedRow
+          icon={StarIcon}
+          label={t("japanese.saved.title")}
+          onPress={() => router.push("/japanese/saved")}
+          sublabel={t("japanese.saved.listMeta")}
         />
       </GroupedCard>
 

@@ -8,6 +8,10 @@
       "types": "./src/index.ts",
       "default": "./src/index.ts"
     },
+    "./passages": {
+      "types": "./src/passages.ts",
+      "default": "./src/passages.ts"
+    },
     "./subtitles": {
       "types": "./src/subtitles.ts",
       "default": "./src/subtitles.ts"

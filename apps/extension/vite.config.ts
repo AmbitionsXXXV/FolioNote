@@ -34,8 +34,22 @@ const manifest = {
     default_icon: iconFiles([16, 32])
   },
   background: { service_worker: "background.js", type: "module" },
-  permissions: ["nativeMessaging", "scripting", "sidePanel", "storage"],
-  host_permissions: ["https://oneokrock-pf.com/*", `${serverUrl}/*`]
+  permissions: [
+    "declarativeNetRequestWithHostAccess",
+    "nativeMessaging",
+    "scripting",
+    "sidePanel",
+    "storage"
+  ],
+  host_permissions: [
+    "https://oneokrock-pf.com/*",
+    `${serverUrl}/*`,
+    // Used only once the reader picks one of these in the settings.
+    "https://generativelanguage.googleapis.com/*",
+    "https://api.openai.com/*",
+    "http://localhost/*",
+    "http://127.0.0.1/*"
+  ]
 }
 
 /** Emits manifest.json and the kuromoji dictionary next to the built panel. */

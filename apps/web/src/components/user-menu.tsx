@@ -200,7 +200,7 @@ function UserMenuTrigger({
       <UserAvatar imageUrl={imageUrl} size="sm" userName={userName} />
       {!collapsed && (
         <>
-          <div className="flex min-w-0 flex-1 flex-col items-start text-left">
+          <div className="flex min-w-0 flex-1 flex-col text-left">
             <span className="truncate text-sm font-medium">{userName}</span>
             <span className="truncate text-xs text-muted-foreground">
               {userEmail}

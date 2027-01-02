@@ -25,7 +25,14 @@ export interface LineStop extends TimeRange {
 
 export type PageMessage =
   | { type: "video"; found: boolean; title: string }
-  | { type: "time"; time: number; paused: boolean; rate: number }
+  | {
+      type: "time"
+      time: number
+      /** 0 while the page doesn't know it. */
+      duration: number
+      paused: boolean
+      rate: number
+    }
   | { type: "audio"; chunk: AudioChunk }
   | { type: "capture-failed"; message: string }
 

@@ -89,6 +89,8 @@ export {
   userStreaks,
   userStreaksRelations
 } from "./schema/learning"
+export { savedPassages, savedPassagesRelations } from "./schema/saved-passages"
+export type { PassageLine, PassageWord } from "./schema/saved-passages"
 export {
   studyMaterials,
   studyMaterialsRelations,

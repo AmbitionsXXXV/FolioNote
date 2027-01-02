@@ -20,7 +20,7 @@ function getWorker(): Worker {
   return worker
 }
 
-function analyze(text: string): Promise<AnalyzedText | null> {
+export function analyze(text: string): Promise<AnalyzedText | null> {
   const cached = cache.get(text)
   if (cached) return cached
   const request: AnalyzeRequest = { id: nextId++, text }

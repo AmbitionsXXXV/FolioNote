@@ -936,6 +936,33 @@
         "finish": "Done",
         "moreNew": "Learn 5 more new words"
       }
+    },
+    "saved": {
+      "title": "Saved",
+      "tabs": {
+        "whole": "Whole",
+        "dialogue": "Dialogues",
+        "line": "Lines",
+        "word": "Words"
+      },
+      "lineCount": "{{count}} lines",
+      "covered": "{{time}} saved",
+      "empty": "Nothing saved yet",
+      "loadFailed": "Couldn't load this",
+      "notFound": "This saved item no longer exists",
+      "back": "Back to saved",
+      "furigana": "Furigana",
+      "translation": "Translation",
+      "openSource": "Open original page",
+      "display": "Display",
+      "search": "Search the text",
+      "noMatch": "No matches",
+      "remove": "Remove",
+      "removeTitle": "Remove from saved?",
+      "removeDescription": "The saved text is deleted here and on your other devices.",
+      "removedToast": "Removed from saved",
+      "removeFailed": "Couldn't remove it. Try again.",
+      "listMeta": "Whole pieces, dialogues and lines from listening"
     }
   },
   "activity": {

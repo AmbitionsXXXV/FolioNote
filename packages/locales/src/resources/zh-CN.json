@@ -1128,6 +1128,33 @@
         "finish": "完成",
         "moreNew": "再学 5 个新词"
       }
+    },
+    "saved": {
+      "title": "收藏",
+      "tabs": {
+        "whole": "整篇",
+        "dialogue": "对话",
+        "line": "句子",
+        "word": "单词"
+      },
+      "lineCount": "{{count}} 句",
+      "covered": "已收藏 {{time}}",
+      "empty": "还没有收藏",
+      "loadFailed": "没加载出来",
+      "notFound": "找不到这条收藏",
+      "back": "返回收藏",
+      "furigana": "假名",
+      "translation": "翻译",
+      "openSource": "打开原页面",
+      "display": "显示设置",
+      "search": "搜索台词",
+      "noMatch": "没有找到",
+      "remove": "取消收藏",
+      "removeTitle": "取消收藏？",
+      "removeDescription": "收藏的文字会被删除，其他设备上也会一起消失。",
+      "removedToast": "已取消收藏",
+      "removeFailed": "没有取消成功，请重试",
+      "listMeta": "听读时存下的整篇、对话和句子"
     }
   },
   "activity": {

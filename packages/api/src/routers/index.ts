@@ -8,6 +8,7 @@ import { graphRouter } from "./graph"
 import { importsRouter } from "./imports"
 import { japaneseRouter } from "./japanese"
 import { listeningRouter } from "./listening"
+import { passagesRouter } from "./passages"
 import { reviewRouter } from "./review"
 import { searchRouter } from "./search"
 import { sharesRouter } from "./shares"
@@ -37,7 +38,8 @@ export const appRouter = {
   streak: streakRouter,
   imports: importsRouter,
   youtube: youtubeRouter,
-  listening: listeningRouter
+  listening: listeningRouter,
+  passages: passagesRouter
 }
 export type AppRouter = typeof appRouter
 export type AppRouterClient = RouterClient<typeof appRouter>

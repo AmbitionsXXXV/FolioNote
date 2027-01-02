@@ -80,3 +80,43 @@ export async function removeWord(entryId: number): Promise<void> {
     throw error
   }
 }
+
+type PassageInput = Parameters<AppRouterClient["passages"]["save"]>[0]
+export type PassageLine = PassageInput["lines"][number]
+export type PassageSummary = Awaited<
+  ReturnType<AppRouterClient["passages"]["list"]>
+>["passages"][number]
+
+const PASSAGES_PER_VIDEO = 200
+
+/** Keeps one line, or several as a dialogue; returns its id. */
+export async function savePassage(passage: PassageInput): Promise<string> {
+  const { id } = await client.passages.save(passage)
+  return id
+}
+
+export async function saveWholePiece(
+  passage: Parameters<AppRouterClient["passages"]["saveWhole"]>[0]
+): Promise<string> {
+  const { id } = await client.passages.saveWhole(passage)
+  return id
+}
+
+export async function listPassages(
+  sourceUrl: string
+): Promise<PassageSummary[]> {
+  const { passages } = await client.passages.list({
+    sourceUrl,
+    limit: PASSAGES_PER_VIDEO
+  })
+  return passages
+}
+
+export async function removePassage(id: string): Promise<void> {
+  try {
+    await client.passages.remove({ id })
+  } catch (error) {
+    if (error instanceof ORPCError && error.code === "NOT_FOUND") return
+    throw error
+  }
+}

@@ -202,6 +202,7 @@ class PageSession {
     this.send({
       type: "time",
       time: this.video.currentTime,
+      duration: Number.isFinite(this.video.duration) ? this.video.duration : 0,
       paused: this.video.paused,
       rate: this.video.playbackRate
     })
